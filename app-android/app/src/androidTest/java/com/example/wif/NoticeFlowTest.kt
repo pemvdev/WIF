@@ -3,6 +3,8 @@ package com.example.wif
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -31,11 +33,9 @@ class NoticeFlowTest {
     @Test fun teacherPublishesAndStudentReadsTheSameNotice() {
         compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
         compose.onNodeWithText("Professor").performClick()
-        compose.onNodeWithText("Avisos").performClick()
-        compose.onNodeWithText("Meus avisos").performClick()
         compose.onNodeWithText("Publicar novo aviso").performScrollTo().performClick()
-        compose.onNodeWithText("Título *").performTextInput("Reposição no laboratório")
-        compose.onNodeWithText("Mensagem *").performTextInput("Encontro no laboratório às 19h.")
+        compose.onNodeWithTag("Título *").performScrollTo().performTextInput("Reposição no laboratório")
+        compose.onNodeWithTag("Mensagem *").performScrollTo().performTextInput("Encontro no laboratório às 19h.")
         compose.activityRule.scenario.onActivity { activity ->
             val manager = activity.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
             manager.hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
@@ -43,13 +43,16 @@ class NoticeFlowTest {
         compose.onNode(hasText("Publicar aviso") and hasClickAction()).performScrollTo().performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Entendi").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Entendi").performClick()
+        compose.onNodeWithTag("professor-list").performScrollToNode(hasText("Reposição no laboratório"))
         compose.onNodeWithText("Reposição no laboratório").assertIsDisplayed()
         compose.onNodeWithText("Sair").performClick()
         compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
         compose.onNodeWithText("Aluno").performClick()
-        compose.onNodeWithText("Ler aviso: Reposição no laboratório").performScrollTo().performClick()
+        compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Reposição no laboratório"))
+        compose.onNodeWithText("Reposição no laboratório").performClick()
         compose.onNodeWithText("Marcar como lido").performScrollTo().performClick()
-        compose.onNodeWithText("Lido").assertIsDisplayed()
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Marcado como lido").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Marcado como lido").assertIsDisplayed()
         val container = (compose.activity.application as WifApplication).container
         runBlocking {
             container.auth.enterDemo(Role.TEACHER)
