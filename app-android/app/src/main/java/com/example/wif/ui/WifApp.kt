@@ -82,14 +82,14 @@ private fun LoginScreen(viewModel: AppViewModel) {
 
 @Composable
 fun HomeScreen(user: User, viewModel: AppViewModel) {
-    var tab by rememberSaveable(user.id) { mutableStateOf("Início") }
-    val tabs = if (user.role == Role.STUDENT) listOf("Início", "Perfil") else if (user.role == Role.CAE) listOf("Turmas", "Usuários", "Publicar", "Perfil") else listOf("Turmas", "Publicar", "Perfil")
+    var tab by rememberSaveable(user.id) { mutableStateOf(if (user.role == Role.STUDENT) "Avisos" else if (user.role == Role.CAE) "Usuários" else "Turmas") }
+    val tabs = if (user.role == Role.STUDENT) listOf("Avisos", "Perfil") else if (user.role == Role.CAE) listOf("Usuários", "Turmas", "Avisos", "Perfil") else listOf("Turmas", "Avisos", "Perfil")
     Column {
         Column(Modifier.weight(1f)) {
             when (tab) {
                 "Turmas" -> ClassScreen(user, viewModel)
                 "Usuários" -> UserScreen(user, viewModel)
-                "Publicar" -> PublishScreen(user, viewModel)
+                "Avisos" -> NoticeHub(user, viewModel)
                 "Perfil" -> Page { ProfileScreen(user, viewModel) }
                 else -> Page {
                     Heading("Olá, ${user.name.substringBefore(' ')}", user.role.label)
