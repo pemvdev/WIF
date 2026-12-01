@@ -43,4 +43,36 @@ class NoticeRepositoryTest {
         store.update { it.copy(classes = it.classes.map { schoolClass -> schoolClass.copy(active = false) }) }
         assertThrows(DomainException::class.java) { runBlocking { repository.save(input()) } }
     }
+    @Test fun publicationFreezesAudienceAndKeepsVersionsAndCancellation() = runBlocking<Unit> {
+        val store = MemoryDemoStore()
+        val auth = DemoAuthRepository(store, true)
+        auth.enterDemo(Role.TEACHER)
+        val repository = DemoNoticeRepository(store, auth, MemoryPdfStorage())
+        repository.save(input().copy(targetClassIds = setOf("ads2024", "ads2025")))
+        val notice = repository.authored().last()
+        assertEquals(setOf("student", "ads-student"), notice.recipients!!.map { it.userId }.toSet())
+        store.update { data -> data.copy(users = data.users.map { if (it.id == "student") it.copy(active = false) else it }) }
+        repository.save(input().copy(id = notice.id, targetClassIds = notice.targets(), message = "Mensagem atualizada"))
+        val updated = repository.authored().last()
+        assertEquals(notice.recipients, updated.recipients)
+        assertEquals(1, updated.revisions.size)
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(input().copy(id = notice.id, targetClassIds = setOf("ads2025"))) } }
+        repository.delete(notice.id, "Comunicado substituído")
+        assertEquals(2, repository.authored().last().revisions.size)
+        org.junit.Assert.assertNotNull(repository.authored().last().cancelledAt)
+    }
+    @Test fun eventDatesAndMakeupReferencesAreValidated() = runBlocking<Unit> {
+        val store = MemoryDemoStore()
+        val auth = DemoAuthRepository(store, true)
+        auth.enterDemo(Role.TEACHER)
+        val repository = DemoNoticeRepository(store, auth, MemoryPdfStorage())
+        val absence = input().copy(event = NoticeEvent.ABSENCE, eventDateLabel = "2026-12-01", eventTimeLabel = "19:00")
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(absence.copy(eventDateLabel = "2026-02-30")) } }
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(absence.copy(eventTimeLabel = "25:00")) } }
+        repository.save(absence)
+        val id = repository.authored().last().id
+        repository.save(input().copy(event = NoticeEvent.MAKEUP, replacesNoticeId = id, eventDateLabel = "2026-12-02", eventTimeLabel = "19:00"))
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(input().copy(event = NoticeEvent.MAKEUP, replacesNoticeId = id, eventDateLabel = "2026-12-03", eventTimeLabel = "19:00")) } }
+    }
+
 }

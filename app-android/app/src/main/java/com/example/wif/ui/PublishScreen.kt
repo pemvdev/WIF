@@ -27,8 +27,8 @@ fun PublishScreen(user: User, viewModel: AppViewModel) { ProfessorDashboard(user
 fun ProfessorDashboard(user: User, viewModel: AppViewModel, onSeeAll: (() -> Unit)? = null) {
     val data by viewModel.data.collectAsStateWithLifecycle()
     var editingId by rememberSaveable(user.id) { mutableStateOf<String?>(null) }
-    if (user.role == Role.STUDENT) { Page { Text("Alunos não podem publicar avisos.") }; return }
-    val authored = data.notices.filter { it.authorId == user.id }
+    if (user.role != Role.TEACHER) { Page { Text("A publicação de avisos é restrita aos professores.") }; return }
+    val authored = data.notices.filter { it.authorId == user.id && it.cancelledAt == null }
     val classes = data.classes.filter { canPublishTo(user, it.id, data.classes) }
     val editing = authored.firstOrNull { it.id == editingId }
     BackHandler(editingId != null) { editingId = null }
@@ -36,9 +36,9 @@ fun ProfessorDashboard(user: User, viewModel: AppViewModel, onSeeAll: (() -> Uni
         viewModel.execute(if (value.status == NoticeStatus.RASCUNHO) "Rascunho salvo." else "Aviso publicado localmente. Notificações remotas não são enviadas.") {
             viewModel.container.auth.requireUser()
             val attachment = value.attachmentUri?.let { uri -> if (uri == editing?.attachment?.id) editing.attachment else viewModel.container.pdfStorage.importPdf(uri) }
-            viewModel.container.notices.save(NoticeInput(id = value.id, category = value.category.toDomain(), targetClassId = value.targetTurmaId, title = value.title, message = value.message, attachment = attachment, notifyRecipients = value.notifyRecipients, publish = value.status == NoticeStatus.PUBLICADO, subjectName = value.subjectName, eventDateLabel = value.eventDateLabel, eventTimeLabel = value.eventTimeLabel))
+            viewModel.container.notices.save(NoticeInput(id = value.id, category = value.category.toDomain(), targetClassId = value.targetTurmaId, title = value.title, message = value.message, attachment = attachment, notifyRecipients = value.notifyRecipients, publish = value.status == NoticeStatus.PUBLICADO, targetClassIds = value.targetTurmaIds, event = com.example.wif.domain.NoticeEvent.valueOf(value.event), replacesNoticeId = value.replacesNoticeId, eventDateLabel = value.eventDateLabel, eventTimeLabel = value.eventTimeLabel))
             editingId = null
         }
     }
-    if (editingId != null) PublishNoticeScreen(user.withClassInfo(data.classes), classes.map { it.toPresentation(data.users) }, editing?.toPresentation(data, user), { editingId = null }, ::save, { id -> viewModel.execute("Comunicado excluído.") { viewModel.container.notices.delete(id); editingId = null } }) else ProfessorHomeScreen(user.withClassInfo(data.classes), authored.map { it.toPresentation(data, user) }, classes.map { it.toPresentation(data.users) }, { editingId = "new" }, { if (onSeeAll != null) onSeeAll() else viewModel.execute("Todos os seus avisos estão listados abaixo.") {} }, { editingId = it.id }, { editingId = it.id })
+    if (editingId != null) PublishNoticeScreen(user.withClassInfo(data.classes), classes.map { it.toPresentation(data.users) }, editing?.toPresentation(data, user), { editingId = null }, ::save, { id, reason -> viewModel.execute("Comunicado cancelado. O histórico foi preservado.") { viewModel.container.notices.delete(id, reason); editingId = null } }, relatedNotices = authored.map { it.toPresentation(data, user) }) else ProfessorHomeScreen(user.withClassInfo(data.classes), authored.map { it.toPresentation(data, user) }, classes.map { it.toPresentation(data.users) }, { editingId = "new" }, { if (onSeeAll != null) onSeeAll() else viewModel.execute("Todos os seus avisos estão listados abaixo.") {} }, { editingId = it.id }, { editingId = it.id })
 }

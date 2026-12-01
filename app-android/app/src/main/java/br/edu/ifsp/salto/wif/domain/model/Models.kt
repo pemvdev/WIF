@@ -1,30 +1,10 @@
 package br.edu.ifsp.salto.wif.domain.model
 
-enum class UserRole(
-    val displayName: String,
-    val headerTag: String,
-    val description: String
-) {
-    ALUNO(
-        displayName = "Aluno",
-        headerTag = "ALUNO",
-        description = "Consultar avisos e histórico acadêmico"
-    ),
-    PROFESSOR(
-        displayName = "Professor",
-        headerTag = "PROFESSOR",
-        description = "Acompanhar turmas e publicar avisos"
-    ),
-    COORDENADOR(
-        displayName = "Coordenador",
-        headerTag = "COORDENADOR",
-        description = "Gerenciar turmas e avisos do curso"
-    ),
-    CAE(
-        displayName = "Equipe CAE",
-        headerTag = "EQUIPE CAE",
-        description = "Gerenciar usuários e comunicados"
-    );
+enum class UserRole( val displayName: String, val headerTag: String, val description: String ) {
+    ALUNO( displayName = "Aluno", headerTag = "ALUNO", description = "Consultar avisos e histórico acadêmico" ),
+    PROFESSOR( displayName = "Professor", headerTag = "PROFESSOR", description = "Acompanhar turmas e publicar avisos" ),
+    COORDENADOR( displayName = "Coordenador", headerTag = "COORDENADOR", description = "Gerenciar turmas e avisos do curso" ),
+    CAE( displayName = "Equipe CAE", headerTag = "EQUIPE CAE", description = "Gerenciar usuários e comunicados" );
 
     companion object {
         fun fromNameOrDefault(name: String): UserRole =
@@ -42,20 +22,7 @@ enum class UserStatus(val label: String) {
     }
 }
 
-data class WifUser(
-    val id: String = "",
-    val name: String,
-    val prontuario: String,
-    val email: String,
-    val role: UserRole,
-    val course: String = "Análise e Desenvolvimento de Sistemas",
-    val classIds: Set<String> = emptySet(),
-    val turmaId: String? = null,
-    val turmaName: String? = null,
-    val ingressoAno: Int? = null,
-    val turno: String? = null,
-    val status: UserStatus = UserStatus.ATIVO
-) {
+data class WifUser( val id: String = "", val name: String, val prontuario: String, val email: String, val role: UserRole, val course: String = "Análise e Desenvolvimento de Sistemas", val classIds: Set<String> = emptySet(), val turmaId: String? = null, val turmaName: String? = null, val ingressoAno: Int? = null, val turno: String? = null, val status: UserStatus = UserStatus.ATIVO ) {
     val firstName: String
         get() = name.trim().substringBefore(" ").ifBlank { name }
 
@@ -78,24 +45,12 @@ enum class TurmaStatus(val label: String) {
     }
 }
 
-data class Turma(
-    val id: String = "",
-    val name: String,
-    val course: String,
-    val semestre: String,
-    val turno: String,
-    val anoIngresso: Int,
-    val status: TurmaStatus = TurmaStatus.ATIVA,
-    val studentCount: Int = 0
-) {
+data class Turma( val id: String = "", val name: String, val course: String, val semestre: String, val turno: String, val anoIngresso: Int, val status: TurmaStatus = TurmaStatus.ATIVA, val studentCount: Int = 0 ) {
     val displayAudience: String
         get() = "$name • $semestre"
 }
 
-enum class NoticeCategory(
-    val badgeText: String,
-    val formLabel: String
-) {
+enum class NoticeCategory( val badgeText: String, val formLabel: String ) {
     ALTERACAO_AULA("ALTERAÇÃO DE AULA", "Alteração de aula"),
     REPOSICAO("REPOSIÇÃO", "Reposição / Compensação de falta"),
     CAMPUS("CAMPUS", "Campus / Institucional"),
@@ -118,29 +73,7 @@ enum class NoticeStatus(val badgeText: String) {
     }
 }
 
-data class Notice(
-    val id: String = "",
-    val title: String,
-    val message: String,
-    val category: NoticeCategory,
-    val authorId: String,
-    val authorName: String,
-    val authorRoleLabel: String,
-    val targetTurmaId: String?,
-    val targetLabel: String,
-    val subjectName: String? = null,
-    val eventDateLabel: String? = null,
-    val eventTimeLabel: String? = null,
-    val attachmentName: String? = null,
-    val attachmentUri: String? = null,
-    val attachmentSizeBytes: Long? = null,
-    val notifyRecipients: Boolean = true,
-    val status: NoticeStatus = NoticeStatus.PUBLICADO,
-    val publishedAtMillis: Long = System.currentTimeMillis(),
-    val readCount: Int = 0,
-    val totalRecipients: Int = 35,
-    val isReadByCurrentUser: Boolean = false
-)
+data class Notice( val id: String = "", val title: String, val message: String, val category: NoticeCategory, val authorId: String, val authorName: String, val authorRoleLabel: String, val targetTurmaId: String?, val targetLabel: String, val subjectName: String? = null, val eventDateLabel: String? = null, val eventTimeLabel: String? = null, val attachmentName: String? = null, val attachmentUri: String? = null, val attachmentSizeBytes: Long? = null, val notifyRecipients: Boolean = true, val status: NoticeStatus = NoticeStatus.PUBLICADO, val publishedAtMillis: Long = System.currentTimeMillis(), val readCount: Int = 0, val totalRecipients: Int = 35, val isReadByCurrentUser: Boolean = false, val targetTurmaIds: Set<String> = setOfNotNull(targetTurmaId), val event: String = "NONE", val replacesNoticeId: String? = null, val cancelled: Boolean = false, val cancellationReason: String? = null, val version: Int = 1 )
 
 enum class DisciplineStatus(val label: String) {
     APROVADO("Aprovado"),
@@ -153,13 +86,4 @@ enum class DisciplineStatus(val label: String) {
     }
 }
 
-data class DisciplineGrade(
-    val id: String = "",
-    val studentProntuario: String,
-    val semesterLabel: String,
-    val disciplineName: String,
-    val teacherName: String,
-    val grade: Double?,
-    val attendancePercent: Int,
-    val status: DisciplineStatus
-)
+data class DisciplineGrade( val id: String = "", val studentProntuario: String, val semesterLabel: String, val disciplineName: String, val teacherName: String, val grade: Double?, val attendancePercent: Int, val status: DisciplineStatus )
