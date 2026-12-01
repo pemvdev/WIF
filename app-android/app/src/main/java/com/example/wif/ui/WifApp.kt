@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -81,10 +82,23 @@ private fun LoginScreen(viewModel: AppViewModel) {
 
 @Composable
 fun HomeScreen(user: User, viewModel: AppViewModel) {
-    Page {
-        Heading("Olá, ${user.name.substringBefore(' ')}", user.role.label)
-        Panel { Text("Bem-vindo ao WarnIF"); Text("Esta conta utiliza apenas dados fictícios. As funcionalidades serão disponibilizadas nas próximas entregas.") }
-        ProfileScreen(user, viewModel)
+    var tab by rememberSaveable(user.id) { mutableStateOf("Início") }
+    val tabs = if (user.role == Role.STUDENT) listOf("Início", "Perfil") else listOf("Início", "Turmas", "Perfil")
+    Column {
+        Column(Modifier.weight(1f)) {
+            when (tab) {
+                "Turmas" -> ClassScreen(user, viewModel)
+                "Perfil" -> Page { ProfileScreen(user, viewModel) }
+                else -> Page {
+                    Heading("Olá, ${user.name.substringBefore(' ')}", user.role.label)
+                    if (user.role != Role.STUDENT) Button(onClick = { tab = "Turmas" }) { Text("Consultar turmas") }
+                    ProfileScreen(user, viewModel)
+                }
+            }
+        }
+        androidx.compose.material3.NavigationBar {
+            tabs.forEach { item -> NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { Text(item.take(1)) }, label = { Text(item) }) }
+        }
     }
 }
 

@@ -9,7 +9,7 @@ enum class Role(val label: String) { STUDENT("Aluno"), TEACHER("Professor"), COO
 data class User(val id: String, val name: String, val registration: String, val role: Role, val courseId: String, val classIds: Set<String>, val active: Boolean = true)
 
 @Serializable
-data class DemoData(val users: List<User> = DemoFixtures.users)
+data class DemoData(val users: List<User> = DemoFixtures.users, val classes: List<SchoolClass> = ClassFixtures.classes)
 
 object DemoFixtures {
     val users = listOf(

@@ -25,6 +25,7 @@ Permissões combinam o diagrama com o Documento de Visão e o TAP, conforme alin
 
 ## Entregas
 
+- #4 Manter Turma: busca, cadastro, edição e inativação; CAE por campus, coordenador por curso e professor com consulta das turmas vinculadas.
 - #3 Login: acesso demonstrativo, sessão, perfis, encerramento e bloqueio explícito de integração não configurada.
 
 ## Integração futura
