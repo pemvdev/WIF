@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.edu.ifsp.salto.wif.domain.model.Notice
+import br.edu.ifsp.salto.wif.domain.model.NoticeCategory
 import br.edu.ifsp.salto.wif.domain.model.NoticeStatus
 import br.edu.ifsp.salto.wif.domain.model.UserRole
 import br.edu.ifsp.salto.wif.domain.model.WifUser
@@ -56,7 +57,7 @@ import br.edu.ifsp.salto.wif.ui.theme.badgeColors
 private enum class NoticeFilter(val label: String) {
     TODOS("Todos"),
     MINHA_TURMA("Minha turma"),
-    CAMPUS("Campus")
+    ARQUIVADOS("Turmas anteriores")
 }
 
 @Composable
@@ -67,7 +68,7 @@ fun NoticesFeedScreen( currentUser: WifUser, notices: List<Notice>, onNoticeClic
     val publishedNotices = remember(notices, currentUser) {
         notices.filter { notice ->
             notice.status == NoticeStatus.PUBLICADO && when (currentUser.role) {
-                UserRole.ALUNO -> notice.targetTurmaId == null || notice.targetTurmaId in currentUser.classIds
+                UserRole.ALUNO -> true
                 else -> true
             }
         }
@@ -83,12 +84,12 @@ fun NoticesFeedScreen( currentUser: WifUser, notices: List<Notice>, onNoticeClic
                 NoticeFilter.TODOS -> true
                 NoticeFilter.MINHA_TURMA -> {
                     if (currentUser.role == UserRole.ALUNO) {
-                        notice.targetTurmaId != null && notice.targetTurmaId in currentUser.classIds
+                        notice.targetTurmaIds.intersect(currentUser.classIds).isNotEmpty()
                     } else {
                         notice.targetTurmaId != null
                     }
                 }
-                NoticeFilter.CAMPUS -> notice.targetTurmaId == null
+                NoticeFilter.ARQUIVADOS -> notice.targetTurmaIds.intersect(currentUser.classIds).isEmpty()
             }
             val matchesSearch = searchQuery.isBlank() ||
                 notice.title.contains(searchQuery, ignoreCase = true) ||
@@ -98,7 +99,7 @@ fun NoticesFeedScreen( currentUser: WifUser, notices: List<Notice>, onNoticeClic
         }
     }
 
-    val canPublish = currentUser.role != UserRole.ALUNO
+    val canPublish = currentUser.role == UserRole.PROFESSOR
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -203,7 +204,7 @@ private fun NoticeFeedCard( notice: Notice, onClick: () -> Unit ) {
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Text( text = notice.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
+            Text( text = if (notice.cancelled) "Cancelado • ${notice.title}" else notice.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
 
             Spacer(modifier = Modifier.height(6.dp))
 

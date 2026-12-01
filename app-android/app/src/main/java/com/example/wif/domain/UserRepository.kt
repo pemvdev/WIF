@@ -17,12 +17,12 @@ class DemoUserRepository(private val store: DemoStore, private val auth: AuthRep
 
     override suspend fun save(user: User) {
         val session = auth.requireUser()
-        val normalized = user.copy(name = user.name.trim(), registration = user.registration.trim().uppercase(Locale.ROOT))
+        val normalized = user.copy(name = user.name.trim(), registration = user.registration.trim().uppercase(Locale.ROOT), courseIds = when (user.role) { Role.CAE -> emptySet(); Role.TEACHER -> user.courseIds; else -> setOf(user.courseId) })
         ensure(normalized.name.length in 3..100 && normalized.name.none { it.isISOControl() }, "Informe um nome entre 3 e 100 caracteres.")
         ensure(normalized.registration.matches(Regex("[A-Z]{2}[0-9]{5,10}")), "Informe um prontuário válido, como SL1234567.")
-        ensure(normalized.role == Role.CAE || normalized.courseId in courses, "Selecione um curso válido para o usuário.")
-        ensure(normalized.role != Role.STUDENT || normalized.classIds.isNotEmpty(), "Vincule o aluno a pelo menos uma turma.")
-        ensure(normalized.role !in listOf(Role.CAE, Role.COORDINATOR) || normalized.classIds.isEmpty(), "Este perfil não utiliza vínculos individuais de turma.")
+        ensure(normalized.role == Role.CAE || (normalized.courseIds.isNotEmpty() && normalized.courseIds.all { it in courses } && normalized.courseId in normalized.courseIds), "Selecione cursos válidos para o usuário.")
+        ensure(normalized.role != Role.STUDENT || normalized.classIds.size == 1, "O aluno deve estar vinculado a exatamente uma turma.")
+        ensure(normalized.role != Role.CAE || normalized.classIds.isEmpty(), "Este perfil não utiliza vínculos individuais de turma.")
         ensure(normalized.role != Role.CAE || normalized.courseId.isBlank(), "O perfil CAE tem abrangência de campus.")
         store.update { data ->
             ensure(auth.session.value == session.id, "Sua sessão terminou. Entre novamente.")
@@ -31,10 +31,11 @@ class DemoUserRepository(private val store: DemoStore, private val auth: AuthRep
             val existing = data.users.firstOrNull { it.id == normalized.id }
             if (normalized.id.isNotBlank()) ensure(existing != null, "Usuário não encontrado.")
             ensure(data.users.none { it.id != normalized.id && it.registration.equals(normalized.registration, true) }, "Este prontuário já está cadastrado.")
-            ensure(normalized.classIds.all { classId -> data.classes.any { it.id == classId && it.courseId == normalized.courseId } }, "As turmas devem pertencer ao curso do usuário.")
+            ensure(normalized.classIds.all { classId -> data.classes.any { it.id == classId && it.courseId in normalized.courseIds } }, "As turmas devem pertencer ao curso do usuário.")
+            ensure(normalized.classIds.all { id -> data.classes.any { it.id == id && it.active } || id in existing?.classIds.orEmpty() }, "Novos vínculos exigem uma turma ativa.")
             if (normalized.id == actor?.id) ensure(normalized.active && normalized.role == Role.CAE, "Não é possível desativar ou remover o perfil CAE da própria conta.")
             val saved = normalized.copy(id = existing?.id ?: UUID.randomUUID().toString())
-            data.copy(users = data.users.filterNot { it.id == saved.id } + saved)
+            data.copy(users = data.users.filterNot { it.id == saved.id } + saved, membershipChanges = data.membershipChanges + listOfNotNull(membershipChange(existing, saved, actor!!.id, if (existing == null) "Cadastro de usuário" else "Alteração de vínculos pela CAE")))
         }
     }
 }

@@ -52,7 +52,7 @@ import br.edu.ifsp.salto.wif.ui.theme.badgeColors
 fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit, onMarkAsRead: (String) -> Unit, onEditNotice: (Notice) -> Unit, onOpenAttachment: (String) -> Unit ) {
     val context = LocalContext.current
     val (badgeBg, badgeText) = notice.category.badgeColors()
-    val canEdit = currentUser.id == notice.authorId && currentUser.role != UserRole.ALUNO
+    val canEdit = currentUser.id == notice.authorId && currentUser.role == UserRole.PROFESSOR && !notice.cancelled
 
     Column( modifier = Modifier.fillMaxSize().background(WifColors.Background) ) {
         WifTopBar( subtitleTag = if (notice.targetTurmaId == null) "COMUNICADO DO CAMPUS" else "COMUNICADO DA TURMA", title = "Aviso", showBack = true, onBackClick = onBack, showBell = true )

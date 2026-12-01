@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,7 +46,7 @@ import br.edu.ifsp.salto.wif.ui.theme.WifColors
 @Composable
 fun TurmasListScreen( currentUser: WifUser, turmas: List<Turma>, onNewTurmaClick: () -> Unit, onManageTurmaClick: (Turma) -> Unit, modifier: Modifier = Modifier ) {
     var searchQuery by remember { mutableStateOf("") }
-    val canManage = currentUser.role == UserRole.COORDENADOR || currentUser.role == UserRole.CAE
+    val canManage = currentUser.role == UserRole.CAE
 
     val activeTurmas = remember(turmas) { turmas.filter { it.status == TurmaStatus.ATIVA } }
     val totalStudents = remember(activeTurmas) { activeTurmas.sumOf { it.studentCount } }
@@ -64,7 +63,7 @@ fun TurmasListScreen( currentUser: WifUser, turmas: List<Turma>, onNewTurmaClick
     Column( modifier = modifier .fillMaxSize().background(WifColors.Background) ) {
         WifTopBar( subtitleTag = currentUser.roleAndTurmaHeader, title = "Minhas turmas", showBell = true )
 
-        LazyColumn( modifier = Modifier.fillMaxSize().testTag("classes-list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp) ) {
+        LazyColumn( modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp) ) {
             item {
                 Surface( color = WifColors.Surface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth() ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -113,7 +112,7 @@ private fun TurmaCard( turma: Turma, canManage: Boolean, onClick: () -> Unit ) {
         TurmaStatus.CONCLUIDA -> WifColors.BlueBg to WifColors.BlueText
     }
 
-    Surface( color = WifColors.Surface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth().clickable(enabled = canManage, onClick = onClick) ) {
+    Surface( color = WifColors.Surface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick) ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row( modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically ) {
                 Text( text = turma.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
@@ -128,9 +127,9 @@ private fun TurmaCard( turma: Turma, canManage: Boolean, onClick: () -> Unit ) {
 
             Row( modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically ) {
                 Text( text = "${turma.studentCount} estudantes", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = WifColors.TextMuted )
-                if (canManage) {
+                if (true) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text( text = "Gerenciar", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WifColors.IfspGreen )
+                        Text( text = "Ver detalhes", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WifColors.IfspGreen )
                         ClickableRowArrow()
                     }
                 }

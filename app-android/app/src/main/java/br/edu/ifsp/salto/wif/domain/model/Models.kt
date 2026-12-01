@@ -73,7 +73,7 @@ enum class NoticeStatus(val badgeText: String) {
     }
 }
 
-data class Notice( val id: String = "", val title: String, val message: String, val category: NoticeCategory, val authorId: String, val authorName: String, val authorRoleLabel: String, val targetTurmaId: String?, val targetLabel: String, val subjectName: String? = null, val eventDateLabel: String? = null, val eventTimeLabel: String? = null, val attachmentName: String? = null, val attachmentUri: String? = null, val attachmentSizeBytes: Long? = null, val notifyRecipients: Boolean = true, val status: NoticeStatus = NoticeStatus.PUBLICADO, val publishedAtMillis: Long = System.currentTimeMillis(), val readCount: Int = 0, val totalRecipients: Int = 35, val isReadByCurrentUser: Boolean = false )
+data class Notice( val id: String = "", val title: String, val message: String, val category: NoticeCategory, val authorId: String, val authorName: String, val authorRoleLabel: String, val targetTurmaId: String?, val targetLabel: String, val subjectName: String? = null, val eventDateLabel: String? = null, val eventTimeLabel: String? = null, val attachmentName: String? = null, val attachmentUri: String? = null, val attachmentSizeBytes: Long? = null, val notifyRecipients: Boolean = true, val status: NoticeStatus = NoticeStatus.PUBLICADO, val publishedAtMillis: Long = System.currentTimeMillis(), val readCount: Int = 0, val totalRecipients: Int = 35, val isReadByCurrentUser: Boolean = false, val targetTurmaIds: Set<String> = setOfNotNull(targetTurmaId), val event: String = "NONE", val replacesNoticeId: String? = null, val cancelled: Boolean = false, val cancellationReason: String? = null, val version: Int = 1 )
 
 enum class DisciplineStatus(val label: String) {
     APROVADO("Aprovado"),

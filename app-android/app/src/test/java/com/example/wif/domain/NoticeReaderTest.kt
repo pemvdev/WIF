@@ -12,7 +12,7 @@ class NoticeReaderTest {
         val auth = DemoAuthRepository(store, true)
         auth.enterDemo(Role.STUDENT)
         val reader = DemoNoticeReader(store, auth, MemoryPdfStorage())
-        assertEquals(setOf("class-change", "makeup", "campus"), reader.visible().map { it.id }.toSet())
+        assertEquals(setOf("class-change", "makeup"), reader.visible().map { it.id }.toSet())
         assertThrows(DomainException::class.java) { runBlocking { reader.find("other-course") } }
         assertThrows(DomainException::class.java) { runBlocking { reader.markRead("other-course") } }
         reader.markRead("class-change")
@@ -31,4 +31,16 @@ class NoticeReaderTest {
         store.update { it.copy(users = it.users.map { user -> user.copy(active = false) }) }
         assertThrows(DomainException::class.java) { runBlocking { reader.visible() } }
     }
+    @Test fun transfersDoNotRewritePublishedRecipientsOrReadReceipts() = runBlocking<Unit> {
+        val store = MemoryDemoStore()
+        val auth = DemoAuthRepository(store, true)
+        auth.enterDemo(Role.STUDENT)
+        val reader = DemoNoticeReader(store, auth, MemoryPdfStorage())
+        reader.markRead("class-change")
+        store.update { data -> data.copy(users = data.users.map { if (it.id == "student") it.copy(classIds = setOf("ads2025")) else it }) }
+        assertEquals(setOf("student"), reader.find("class-change").readBy)
+        org.junit.Assert.assertNotNull(reader.find("class-change").readAt["student"])
+        assertFalse(reader.visible().any { it.id == "campus" })
+    }
+
 }

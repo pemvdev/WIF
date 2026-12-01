@@ -7,32 +7,38 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClassRepositoryTest {
-    @Test fun coordinatorCannotReadOrChangeAnotherCourse() = runBlocking<Unit> {
+    @Test fun coordinatorReadsOnlyAssignedClassesAndCannotWrite() = runBlocking<Unit> {
         val store = MemoryDemoStore()
         val auth = DemoAuthRepository(store, true)
         auth.enterDemo(Role.COORDINATOR)
         val repository = DemoClassRepository(store, auth)
         assertTrue(repository.list().all { it.courseId == "ADS" })
-        assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.last().copy(name = "Outra")) } }
+        assertThrows(DomainException::class.java) { runBlocking { repository.members("info2026") } }
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first()) } }
+        assertEquals(setOf("student", "teacher"), repository.members("ads2024").map { it.id }.toSet())
     }
-    @Test fun studentAndTeacherCannotMaintainClasses() = runBlocking<Unit> {
-        val auth = DemoAuthRepository(MemoryDemoStore(), true)
-        val repository = DemoClassRepository(MemoryDemoStore(), auth)
-        listOf(Role.STUDENT, Role.TEACHER).forEach { role ->
+    @Test fun onlyCaeMaintainsClasses() = runBlocking<Unit> {
+        val store = MemoryDemoStore()
+        val auth = DemoAuthRepository(store, true)
+        val repository = DemoClassRepository(store, auth)
+        listOf(Role.STUDENT, Role.TEACHER, Role.COORDINATOR).forEach { role ->
             auth.enterDemo(role)
-            assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first().copy(name = "Inválida")) } }
+            assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first()) } }
         }
     }
-    @Test fun caeCanCreateEditAndDeactivateWithoutLosingEnrollment() = runBlocking<Unit> {
+    @Test fun closureRequiresStudentsResolvedAndArchivesTeacherLinks() = runBlocking<Unit> {
         val store = MemoryDemoStore()
         val auth = DemoAuthRepository(store, true)
         auth.enterDemo(Role.CAE)
         val repository = DemoClassRepository(store, auth)
         repository.save(ClassFixtures.classes.first().copy(id = "", name = "ADS Nova"))
         assertEquals(5, repository.list().size)
-        repository.save(ClassFixtures.classes.first().copy(active = false))
-        assertTrue("ads2024" in store.data.value.users.first().classIds)
-        assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first().copy(id = "", semester = 99)) } }
-        assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first().copy(id = "")) } }
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first().copy(active = false)) } }
+        store.update { data -> data.copy(users = data.users.map { if (it.id == "student") it.copy(active = false) else it }) }
+        repository.save(ClassFixtures.classes.first().copy(active = false, state = ClassState.COMPLETED))
+        assertTrue("ads2024" in store.data.value.users.first { it.id == "student" }.classIds)
+        assertTrue("ads2024" !in store.data.value.users.first { it.id == "teacher" }.classIds)
+        assertTrue(store.data.value.membershipChanges.any { it.userId == "teacher" })
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first()) } }
     }
 }

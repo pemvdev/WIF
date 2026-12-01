@@ -3,10 +3,15 @@ package com.example.wif.domain
 import kotlinx.coroutines.flow.first
 
 fun canReadNotice(user: User, notice: Notice, classes: List<SchoolClass>): Boolean {
-    if (notice.publishedAt == null) return false
-    if (notice.targetClassId == null || user.role == Role.CAE || notice.authorId == user.id) return true
-    val schoolClass = classes.firstOrNull { it.id == notice.targetClassId } ?: return false
-    return canViewClass(user, schoolClass)
+    if (!user.active || notice.publishedAt == null) return false
+    if (user.role == Role.TEACHER) return notice.authorId == user.id
+    if (notice.authorRole != Role.TEACHER) return false
+    return when (user.role) {
+        Role.STUDENT -> notice.recipients.orEmpty().any { it.userId == user.id }
+        Role.CAE -> true
+        Role.COORDINATOR -> classes.any { it.id in notice.targets() && canViewClass(user, it) }
+        else -> false
+    }
 }
 
 interface NoticeReader {
@@ -36,7 +41,7 @@ class DemoNoticeReader(private val store: DemoStore, private val auth: AuthRepos
             val user = data.users.firstOrNull { it.id == session.id && it.active }
             val notice = data.notices.firstOrNull { it.id == id }
             ensure(user != null && notice != null && canReadNotice(user, notice, data.classes), "Aviso não encontrado ou acesso não permitido.")
-            data.copy(notices = data.notices.map { if (it.id == id) it.copy(readBy = it.readBy + user!!.id) else it })
+            data.copy(notices = data.notices.map { if (it.id == id) it.copy(readBy = it.readBy + user!!.id, readAt = if (user.id in it.readAt) it.readAt else it.readAt + (user.id to System.currentTimeMillis())) else it })
         }
     }
 

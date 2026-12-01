@@ -12,10 +12,10 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 private object DemoSerializer : Serializer<DemoData> {
-    override val defaultValue = DemoData()
+    override val defaultValue = DemoData(linkSchemaVersion = 1)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     override suspend fun readFrom(input: InputStream): DemoData = try {
-        json.decodeFromString<DemoData>(input.readBytes().decodeToString())
+        migrateNoticeAudiences(migrateLinks(json.decodeFromString<DemoData>(input.readBytes().decodeToString())))
     } catch (error: SerializationException) {
         throw CorruptionException("Não foi possível ler os dados de demonstração.", error)
     }
