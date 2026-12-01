@@ -32,3 +32,8 @@ Permissões combinam o diagrama com o Documento de Visão e o TAP, conforme alin
 ## Integração futura
 
 Antes de disponibilizar para uso real, fornecer o contrato homologado do SUAP e um backend com autenticação institucional, autorização por escopo, limites de requisição, auditoria e armazenamento seguro. Implementar novos adaptadores dos contratos de repositórios, remover dados fictícios e validar em homologação. O aplicativo não lança nem altera notas ou frequência.
+
+
+## Origem da interface
+
+Telas, componentes e identidade visual adaptados de https://github.com/ThalesAndre/warnif-app, commit `f74f347`. Mantemos o pacote Android, os dados locais e os contratos de domínio do WIF para preservar o funcionamento e as permissões já validados. Não copiamos o banco com senhas em texto puro nem mensagens de integração inexistente. A seleção de perfil continua exclusiva da demonstração.
