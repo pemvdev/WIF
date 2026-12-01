@@ -40,6 +40,7 @@ android {
 }
 
 dependencies {
+    constraints { implementation(libs.androidx.graphics.path) { because("Compatibilidade das bibliotecas nativas com páginas de memória de 16 KB.") } }
     implementation(libs.androidx.compose.icons)
     implementation(libs.androidx.datastore)
     implementation(libs.kotlinx.serialization.json)
