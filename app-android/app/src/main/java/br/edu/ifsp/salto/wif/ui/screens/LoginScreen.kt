@@ -43,7 +43,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.edu.ifsp.salto.wif.domain.java.SuapCredentialsValidator
-import br.edu.ifsp.salto.wif.ui.components.IfspMiniLogo
+import br.edu.ifsp.salto.wif.ui.components.WarnifLogo
 import br.edu.ifsp.salto.wif.ui.components.LgpdNoticeBanner
 import br.edu.ifsp.salto.wif.ui.components.WifIcons
 import br.edu.ifsp.salto.wif.ui.theme.WifColors
@@ -67,7 +67,7 @@ fun LoginScreen(
         // Cabeçalho institucional IFSP Campus Salto
         Column( modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp) ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IfspMiniLogo(Modifier.size(60.dp))
+                WarnifLogo(Modifier.size(60.dp))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text( text = "WarnIF", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, letterSpacing = 1.sp )

@@ -8,7 +8,7 @@ Esta revisão mantém os casos de uso da aplicação e organiza a interface em t
 | --- | --- | --- |
 | `ui/theme/Theme.kt` | Verde principal com contraste para texto branco, verde escuro no acesso, fundo neutro, textos secundários mais escuros, tipografia com maior entrelinha e formas compartilhadas. | Dar unidade à aplicação e melhorar a leitura de textos e ações. |
 | `ui/components/WifComponents.kt` | Cabeçalho com marca, campus, contexto e título; logo original; cartões de indicadores maiores; busca com botão de limpar; filtros com estado semântico selecionado; controles de retorno e sino com 48 dp; seletor com mínimo de 56 dp. | Separar identidade, localização e ação, reduzir toques imprecisos e comunicar o estado dos filtros aos serviços de acessibilidade. |
-| `res/drawable-nodpi` e recursos do launcher | PNG anexado preservado em `ifsp_logo.png`; cópia quadrada transparente apenas para manter proporções no ícone adaptativo; exports por densidade e ícones normal, redondo e temático. | Substituir os desenhos aproximados e o ícone Android padrão pela marca fornecida, sem reinterpretar suas cores ou geometria. |
+| `res/drawable-nodpi` e recursos do launcher | PNG anexado preservado em `warnif_logo.png`; export quadrado para o ícone adaptativo e máscara de transparência para o ícone temático; exports por densidade e ícones normal, redondo e temático. | Substituir os desenhos aproximados e o ícone Android padrão pela marca fornecida, sem reinterpretar suas cores ou geometria. |
 | `ui/screens/LoginScreen.kt` e `com/example/wif/ui/WifApp.kt` | Acesso à demonstração antes das credenciais, explicação das limitações antes dos campos e cartões por perfil com descrição das permissões. | Facilitar o primeiro acesso e evitar que a demonstração seja confundida com autenticação SUAP real. |
 | `com/example/wif/ui/WifApp.kt` | Conteúdo centralizado com largura máxima de 840 dp, ajuste ao teclado, faixa de demonstração e navegação inferior sem reaplicar o espaço das barras de sistema. | Conter linhas excessivamente largas e aproveitar melhor a área útil em celulares e telas maiores. |
 | `com/example/wif/ui/NoticeScreen.kt` | Abas Material para Recebidos e Meus avisos. | Substituir marcadores textuais por seleção visual e semântica própria de abas. |
@@ -27,7 +27,7 @@ Não há mudanças em repositórios, container de dependências, autenticação,
 
 O filtro de não lidos é aplicado à lista já autorizada pelo domínio. O registro de leitura continua usando `NoticeReader`; nenhum estudante recebe acesso a rascunhos, outras turmas ou históricos fora do seu escopo. SUAP, push e sincronização web continuam pendentes; todos os dados são fictícios e locais. A variante release continua sem entrada nos perfis demonstrativos.
 
-A imagem `ifsp_logo.png` é uma cópia binariamente idêntica ao anexo. Os exports do launcher apenas redimensionam e acrescentam margem, mantendo a proporção; não usam geração de imagem. Não foram adicionadas bibliotecas.
+A imagem `warnif_logo.png` é uma cópia binariamente idêntica ao novo anexo (sino verde com indicador vermelho). Os exports do launcher apenas redimensionam e acrescentam margem, mantendo a proporção; não usam geração de imagem. Não foram adicionadas bibliotecas.
 
 ## Verificação
 
@@ -42,7 +42,7 @@ Use um emulador de demonstração: os testes instrumentados restauram os dados f
 
 ## Capturas da aplicação
 
-As imagens são capturadas no emulador a partir desta implementação. A navegação continua disponível conforme o perfil autenticado.
+A galeria abaixo registra a revisão inicial de UX/UI com a logo anterior. A prévia atualizada ao final mostra a nova logo; a navegação continua disponível conforme o perfil autenticado.
 
 | Acesso | Perfis | Mural |
 | --- | --- | --- |
@@ -56,4 +56,11 @@ As imagens são capturadas no emulador a partir desta implementação. A navega�
 | --- | --- | --- |
 | ![Comunicado](aviso-refinado.webp) | ![Perfil](perfil-refinado.webp) | ![Busca sem resultado](busca-vazia.webp) |
 
-Resultado: builds debug/release, lint debug/release, 26 testes unitários e 12 testes Android aprovados no Pixel 9 / Android 17 com páginas de 16 KB. Os dois cenários de experiência também passaram com fonte do sistema em 130%; a escala original foi restaurada após a verificação. O APK debug passou no `zipalign -c -P 16`. A logo original foi comparada por SHA-256 com o anexo e é idêntica.
+Resultado da revisão inicial de UX/UI: builds debug/release, lint debug/release, 26 testes unitários e 12 testes Android aprovados no Pixel 9 / Android 17 com páginas de 16 KB. Os dois cenários de experiência também passaram com fonte do sistema em 130%; a escala original foi restaurada após a verificação. O APK debug passou no `zipalign -c -P 16`. A logo original foi comparada por SHA-256 com o anexo e é idêntica.
+
+
+## Atualização da logo
+
+A nova imagem substitui a anterior no acesso, nos cabeçalhos e no seletor de perfis pelo componente compartilhado `WarnifLogo`, com descrição acessível “Logo do WarnIF”. Os recursos passam a usar o nome `warnif` para identificar a marca do aplicativo. O PNG original é preservado; as cópias do launcher são redimensionadas com margem de segurança. Uma máscara derivada das áreas coloridas permite ao Android aplicar a cor do ícone temático sem incluir o fundo branco. Os callbacks, as permissões e os dados não mudam.
+
+![Acesso com a nova logo](logo-atual.webp)

@@ -64,7 +64,7 @@ fun WifTopBar(subtitleTag: String, title: String, showBack: Boolean = false, onB
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (showBack) IconButton(onClick = onBackClick, modifier = Modifier.size(48.dp).background(WifColors.SurfaceMuted, RoundedCornerShape(16.dp))) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = WifColors.IfspGreen)
-                } else IfspMiniLogo()
+                } else WarnifLogo()
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("WarnIF", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary)
                     Text("IFSP • Campus Salto", style = MaterialTheme.typography.labelMedium, color = WifColors.TextSecondary)
@@ -85,8 +85,8 @@ fun WifTopBar(subtitleTag: String, title: String, showBack: Boolean = false, onB
 }
 
 @Composable
-fun IfspMiniLogo(modifier: Modifier = Modifier) {
-    Image(painterResource(R.drawable.ifsp_logo), contentDescription = "Instituto Federal de São Paulo", contentScale = ContentScale.Fit, modifier = modifier.size(48.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(5.dp))
+fun WarnifLogo(modifier: Modifier = Modifier) {
+    Image(painterResource(R.drawable.warnif_logo), contentDescription = "Logo do WarnIF", contentScale = ContentScale.Fit, modifier = modifier.size(48.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(5.dp))
 }
 
 @Composable

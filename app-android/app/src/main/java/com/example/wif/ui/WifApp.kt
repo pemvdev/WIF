@@ -66,7 +66,7 @@ private fun LoginScreen(viewModel: AppViewModel) {
     var chooseProfile by rememberSaveable { mutableStateOf(false) }
     BackHandler(chooseProfile) { chooseProfile = false }
     if (chooseProfile) Page {
-        br.edu.ifsp.salto.wif.ui.components.IfspMiniLogo()
+        br.edu.ifsp.salto.wif.ui.components.WarnifLogo()
         Heading("Escolha um perfil", "Explore os recursos com dados fictícios. Cada perfil possui permissões próprias.")
         Role.entries.forEach { role ->
             val description = when (role) {
