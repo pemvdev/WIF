@@ -166,7 +166,7 @@ fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit
                 }
             }
 
-            Text( text = "Comunicado de demonstração • Sem sincronização web.", fontSize = 12.sp, color = WifColors.TextMuted, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp) )
+            Text( text = "Comunicado local • Sem sincronização entre aparelhos.", fontSize = 12.sp, color = WifColors.TextMuted, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp) )
         }
     }
 }

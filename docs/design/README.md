@@ -1,5 +1,7 @@
 # Refinamento visual e de experiência do WarnIF
 
+Este documento registra a revisão visual original, anterior à troca para login local e alertas nativos. Para o comportamento atual, consulte [login e notificações](../login-notificacoes.md). As capturas históricas podem exibir a entrada de demonstração já removida.
+
 Esta revisão mantém os casos de uso da aplicação e organiza a interface em torno da identidade do IFSP e das tarefas de cada perfil. A implementação parte da branch completa `feat/consultar-historico-academico`; as PRs anteriores permanecem com seus autores e responsáveis.
 
 ## Alterações e motivos

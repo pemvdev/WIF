@@ -38,9 +38,7 @@ class DesignExperienceTest {
 
     @Test fun unreadFilterSurvivesRotationAndClearRestoresFeed() {
         screenshot("login-refinado")
-        compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
-        screenshot("perfis-refinados")
-        compose.onNodeWithText("Aluno").performClick()
+        compose.loginAs("Aluno")
         screenshot("mural-refinado")
         compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Aula de Banco de Dados transferida"))
         compose.onNodeWithText("Aula de Banco de Dados transferida").performClick()
@@ -67,8 +65,7 @@ class DesignExperienceTest {
     }
 
     @Test fun emptyClassSearchOffersRecovery() {
-        compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
-        compose.onNodeWithText("Coordenador").performClick()
+        compose.loginAs("Coordenador")
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Buscar turma"))
         compose.onNodeWithText("Buscar turma").performTextInput("turma inexistente")
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Nenhuma turma encontrada"))

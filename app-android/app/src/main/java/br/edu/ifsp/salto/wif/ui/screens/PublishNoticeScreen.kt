@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -261,7 +260,7 @@ fun PublishNoticeScreen( currentUser: WifUser, turmas: List<Turma>, editingNotic
                     onCheckedChange = { notifyRecipients = it },
                     colors = CheckboxDefaults.colors(checkedColor = WifColors.IfspGreen)
                 )
-                Text( text = "Notificar destinatários (simulação)", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = WifColors.TextPrimary )
+                Text( text = "Gerar alerta local para os destinatários", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = WifColors.TextPrimary )
             }
 
             LgpdNoticeBanner(
@@ -310,7 +309,7 @@ fun PublishNoticeScreen( currentUser: WifUser, turmas: List<Turma>, editingNotic
             }
         }
     }
-    if (confirmDelete && editingNotice != null) androidx.compose.material3.AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("Excluir comunicado?") }, text = { Text("O aviso e suas confirmações de leitura serão removidos desta demonstração.") }, confirmButton = { TextButton(onClick = { confirmDelete = false; onDeleteNotice(editingNotice.id) }) { Text("Confirmar exclusão") } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } })
+    if (confirmDelete && editingNotice != null) androidx.compose.material3.AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("Excluir comunicado?") }, text = { Text("O aviso e suas confirmações de leitura serão removidos deste aparelho.") }, confirmButton = { TextButton(onClick = { confirmDelete = false; onDeleteNotice(editingNotice.id) }) { Text("Confirmar exclusão") } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } })
 }
 
 

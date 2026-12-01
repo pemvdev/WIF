@@ -1,22 +1,16 @@
 package com.example.wif.ui
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
@@ -25,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.wif.BuildConfig
 import com.example.wif.domain.DomainException
 import com.example.wif.domain.Role
 import com.example.wif.domain.User
@@ -51,10 +45,13 @@ fun WifApp(viewModel: AppViewModel) {
             Column(Modifier.widthIn(max = 840.dp).fillMaxSize()) {
                 if (busy) androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 if (user != null) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("Demonstração • Dados fictícios", Modifier.weight(1f).padding(horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text("Conta local • Dados neste aparelho", Modifier.weight(1f).padding(horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     TextButton(onClick = { viewModel.execute { viewModel.container.auth.signOut() } }) { Text("Sair") }
                 }
-                if (user == null) LoginScreen(viewModel) else HomeScreen(user, viewModel)
+                if (user == null) LoginScreen(viewModel) else {
+                    NotificationPermission(user, viewModel.container.notifications)
+                    HomeScreen(user, viewModel)
+                }
             }
         }
     }
@@ -63,32 +60,7 @@ fun WifApp(viewModel: AppViewModel) {
 
 @Composable
 private fun LoginScreen(viewModel: AppViewModel) {
-    var chooseProfile by rememberSaveable { mutableStateOf(false) }
-    BackHandler(chooseProfile) { chooseProfile = false }
-    if (chooseProfile) Page {
-        br.edu.ifsp.salto.wif.ui.components.WarnifLogo()
-        Heading("Escolha um perfil", "Explore os recursos com dados fictícios. Cada perfil possui permissões próprias.")
-        Role.entries.forEach { role ->
-            val description = when (role) {
-                Role.STUDENT -> "Consulte avisos e acompanhe seu histórico."
-                Role.TEACHER -> "Publique comunicados e acompanhe suas turmas."
-                Role.COORDINATOR -> "Organize turmas e acompanhe seu curso."
-                Role.CAE -> "Gerencie usuários, turmas e avisos do campus."
-            }
-            Surface(onClick = { viewModel.execute { viewModel.container.auth.enterDemo(role) } }, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(role.label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    br.edu.ifsp.salto.wif.ui.components.ClickableRowArrow()
-                }
-            }
-        }
-        TextButton(onClick = { chooseProfile = false }) { Text("Voltar para o acesso") }
-    } else br.edu.ifsp.salto.wif.ui.screens.LoginScreen(errorMessage = null, onLoginSubmit = { registration, password -> viewModel.execute { viewModel.container.auth.institutionalLogin(registration, password) } }, onClearError = {}, demoContent = {
-        if (BuildConfig.DEMO_MODE) Button(onClick = { chooseProfile = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Explorar demonstração") }
-    })
+    br.edu.ifsp.salto.wif.ui.screens.LoginScreen(errorMessage = null, onLoginSubmit = { registration, password -> viewModel.execute { viewModel.container.auth.login(registration, password) } }, onClearError = {})
 }
 
 @Composable
@@ -100,6 +72,9 @@ fun HomeScreen(user: User, viewModel: AppViewModel) {
         else -> listOf("Turmas", "Avisos", "Histórico", "Perfil")
     }
     var tab by rememberSaveable(user.id) { mutableStateOf(tabs.first()) }
+    val notificationRoute by viewModel.container.notifications.route.collectAsStateWithLifecycle()
+    val requestedNoticeId = notificationRoute?.takeIf { it.userId == user.id }?.noticeId
+    LaunchedEffect(requestedNoticeId) { if (requestedNoticeId != null) tab = "Avisos" }
     Column {
         Column(Modifier.weight(1f)) {
             when (tab) {
@@ -107,7 +82,7 @@ fun HomeScreen(user: User, viewModel: AppViewModel) {
                 "Perfil" -> ProfileScreen(user, viewModel)
                 "Usuários" -> UserScreen(user, viewModel)
                 "Início" -> ProfessorDashboard(user, viewModel, onSeeAll = { tab = "Avisos" })
-                "Avisos" -> NoticeHub(user, viewModel)
+                "Avisos" -> NoticeHub(user, viewModel, requestedNoticeId, viewModel.container.notifications::consumeRoute)
                 "Histórico" -> HistoryScreen(user, viewModel)
                 else -> ProfileScreen(user, viewModel)
             }
@@ -123,5 +98,5 @@ fun HomeScreen(user: User, viewModel: AppViewModel) {
 @Composable
 fun ProfileScreen(user: User, viewModel: AppViewModel) {
     val data by viewModel.data.collectAsStateWithLifecycle()
-    br.edu.ifsp.salto.wif.ui.screens.ProfileScreen(currentUser = user.withClassInfo(data.classes), onSyncClick = { viewModel.execute { throw DomainException("Integração SUAP e web pendente. Os dados são fictícios e locais.") } }, onLogoutClick = { viewModel.execute { viewModel.container.auth.signOut() } })
+    br.edu.ifsp.salto.wif.ui.screens.ProfileScreen(currentUser = user.withClassInfo(data.classes), onSyncClick = { viewModel.execute { throw DomainException("Integração SUAP e web pendente. Os dados são fictícios e locais.") } }, onLogoutClick = { viewModel.execute { viewModel.container.auth.signOut() } }, notificationContent = { TextButton(onClick = viewModel.container.notifications::openSettings) { Text("Configurar notificações do aparelho") } })
 }

@@ -15,7 +15,8 @@ private object DemoSerializer : Serializer<DemoData> {
     override val defaultValue = DemoData()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     override suspend fun readFrom(input: InputStream): DemoData = try {
-        json.decodeFromString<DemoData>(input.readBytes().decodeToString())
+        val decoded = json.decodeFromString<DemoData>(input.readBytes().decodeToString())
+        migrateLocalAccounts(decoded)
     } catch (error: SerializationException) {
         throw CorruptionException("Não foi possível ler os dados de demonstração.", error)
     }

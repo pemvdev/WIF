@@ -3,18 +3,18 @@ package com.example.wif
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.wif.domain.DemoData
@@ -35,8 +35,7 @@ class AcademicFlowTest {
     }
 
     private fun login(profile: String) {
-        compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
-        compose.onNodeWithText(profile).performClick()
+        compose.loginAs(profile)
     }
 
     private fun dismissResult() {
@@ -76,6 +75,7 @@ class AcademicFlowTest {
         compose.onNode(hasText("Cadastrar usuário") and hasClickAction()).performClick()
         compose.onNodeWithTag("Nome completo *").performScrollTo().performTextInput("Estudante de Teste")
         compose.onNodeWithTag("Prontuário SUAP *").performScrollTo().performTextInput("SL7654321")
+        compose.onNodeWithTag("user-password").performScrollTo().performTextInput("SenhaTeste2026")
         compose.onNodeWithText("ADS 2024").performScrollTo().performClick()
         compose.onNode(hasText("Cadastrar usuário") and hasClickAction()).performScrollTo().performClick()
         dismissResult()

@@ -45,7 +45,7 @@ import br.edu.ifsp.salto.wif.ui.components.WifTopBar
 import br.edu.ifsp.salto.wif.ui.theme.WifColors
 
 @Composable
-fun ProfileScreen( currentUser: WifUser, onSyncClick: () -> Unit, onLogoutClick: () -> Unit, modifier: Modifier = Modifier ) {
+fun ProfileScreen( currentUser: WifUser, onSyncClick: () -> Unit, onLogoutClick: () -> Unit, modifier: Modifier = Modifier, notificationContent: @Composable () -> Unit = {} ) {
     var syncStatus by remember { mutableStateOf("Demonstração local • SUAP não conectado") }
 
     val initials = remember(currentUser.name) {
@@ -82,8 +82,9 @@ fun ProfileScreen( currentUser: WifUser, onSyncClick: () -> Unit, onLogoutClick:
             Surface( color = WifColors.Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth() ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text("Conexões e privacidade", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary)
+                    notificationContent()
                     Spacer(Modifier.height(6.dp))
-                    Text("Notificações push e sincronização institucional estarão disponíveis após a integração com o SUAP. Nesta versão, consulte os avisos pelo aplicativo.", fontSize = 14.sp, lineHeight = 21.sp, color = WifColors.TextSecondary)
+                    Text("Alertas locais aparecem nas notificações do aparelho quando permitidos. O envio entre celulares ainda depende de um serviço de sincronização.", fontSize = 14.sp, lineHeight = 21.sp, color = WifColors.TextSecondary)
 
                     Spacer(modifier = Modifier.height(14.dp))
 

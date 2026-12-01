@@ -25,17 +25,17 @@ fun UserScreen(actor: User, viewModel: AppViewModel) {
     if (actor.role != Role.CAE) { Page { Text("Acesso restrito à CAE.") }; return }
     val data by viewModel.data.collectAsStateWithLifecycle()
     var editingId by rememberSaveable(actor.id) { mutableStateOf<String?>(null) }
-    var pending by remember { mutableStateOf<WifUser?>(null) }
+    var pending by remember { mutableStateOf<Pair<WifUser, String?>?>(null) }
     val editing = data.users.firstOrNull { it.id == editingId }
-    fun save(value: WifUser) {
+    fun save(value: WifUser, password: String?) {
         viewModel.execute("Usuário salvo.") {
             val role = when (value.role) { UserRole.ALUNO -> Role.STUDENT; UserRole.PROFESSOR -> Role.TEACHER; UserRole.COORDENADOR -> Role.COORDINATOR; UserRole.CAE -> Role.CAE }
             val courseId = if (role == Role.CAE) "" else courses.entries.firstOrNull { it.value == value.course }?.key.orEmpty()
-            viewModel.container.users.save(User(value.id, value.name, value.prontuario, role, courseId, value.classIds, value.status == UserStatus.ATIVO))
+            viewModel.container.users.save(User(value.id, value.name, value.prontuario, role, courseId, value.classIds, value.status == UserStatus.ATIVO), password)
             editingId = null
         }
     }
     BackHandler(editingId != null) { editingId = null }
-    if (editingId == null) UserManagementScreen(actor.withClassInfo(data.classes), data.users.map { it.withClassInfo(data.classes) }, { editingId = "new" }, { editingId = it.id }) else UserFormScreen(editing?.withClassInfo(data.classes), data.classes.map { it.toPresentation(data.users) }, courses.values.toList(), { editingId = null }, { value -> if (editing?.active == true && value.status == UserStatus.INATIVO) pending = value else save(value) })
-    if (pending != null) AlertDialog(onDismissRequest = { pending = null }, title = { Text("Inativar usuário?") }, text = { Text("O usuário perderá o acesso. Os vínculos e registros serão preservados.") }, confirmButton = { TextButton(onClick = { val value = pending!!; pending = null; save(value) }) { Text("Confirmar inativação") } }, dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancelar") } })
+    if (editingId == null) UserManagementScreen(actor.withClassInfo(data.classes), data.users.map { it.withClassInfo(data.classes) }, { editingId = "new" }, { editingId = it.id }) else UserFormScreen(editing?.withClassInfo(data.classes), data.classes.map { it.toPresentation(data.users) }, courses.values.toList(), { editingId = null }, { value, password -> if (editing?.active == true && value.status == UserStatus.INATIVO) pending = value to password else save(value, password) })
+    if (pending != null) AlertDialog(onDismissRequest = { pending = null }, title = { Text("Inativar usuário?") }, text = { Text("O usuário perderá o acesso. Os vínculos e registros serão preservados.") }, confirmButton = { TextButton(onClick = { val value = pending!!; pending = null; save(value.first, value.second) }) { Text("Confirmar inativação") } }, dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancelar") } })
 }

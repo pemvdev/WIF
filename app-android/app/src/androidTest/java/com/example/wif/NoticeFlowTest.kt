@@ -4,17 +4,16 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.wif.domain.DemoData
-import com.example.wif.domain.Role
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -32,8 +31,7 @@ class NoticeFlowTest {
     }
 
     @Test fun teacherPublishesAndStudentReadsTheSameNotice() {
-        compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
-        compose.onNodeWithText("Professor").performClick()
+        compose.loginAs("Professor")
         compose.onNodeWithText("Publicar novo aviso").performScrollTo().performClick()
         compose.onNodeWithTag("Título *").performScrollTo().performTextInput("Reposição no laboratório")
         compose.onNodeWithTag("Mensagem *").performScrollTo().performTextInput("Encontro no laboratório às 19h.")
@@ -47,8 +45,7 @@ class NoticeFlowTest {
         compose.onNodeWithTag("professor-list").performScrollToNode(hasText("Reposição no laboratório"))
         compose.onNodeWithText("Reposição no laboratório").assertIsDisplayed()
         compose.onNodeWithText("Sair").performClick()
-        compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
-        compose.onNodeWithText("Aluno").performClick()
+        compose.loginAs("Aluno")
         compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Reposição no laboratório"))
         compose.onNodeWithText("Reposição no laboratório").performClick()
         compose.onNodeWithText("Marcar como lido").performScrollTo().performClick()
@@ -56,14 +53,13 @@ class NoticeFlowTest {
         compose.onNodeWithText("Marcado como lido").assertIsDisplayed()
         val container = (compose.activity.application as WifApplication).container
         runBlocking {
-            container.auth.enterDemo(Role.TEACHER)
+            container.auth.login("SL1023871", "ifsp2026")
             val published = container.notices.authored().first { it.title == "Reposição no laboratório" }
             org.junit.Assert.assertEquals(setOf("student"), published.readBy)
         }
     }
     @Test fun editFromDetailKeepsTheSelectedNotice() {
-        compose.onNodeWithText("Explorar demonstração").performScrollTo().performClick()
-        compose.onNodeWithText("Professor").performClick()
+        compose.loginAs("Professor")
         compose.onNodeWithText("Avisos").performClick()
         compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Aula de Banco de Dados transferida"))
         compose.onNodeWithText("Aula de Banco de Dados transferida").performClick()

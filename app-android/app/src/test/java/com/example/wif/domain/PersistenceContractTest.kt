@@ -20,4 +20,13 @@ class PersistenceContractTest {
         assertEquals(ClassFixtures.classes, restored.classes)
         assertEquals(HistoryFixtures.histories, restored.histories)
     }
+    @Test fun existingCaeRegistrationIsMigratedWithoutDroppingUserData() {
+        val before = DemoData(users = DemoFixtures.users.map { if (it.id == "cae") it.copy(registration = "SL1000001") else it })
+        val migrated = com.example.wif.data.migrateLocalAccounts(before)
+        assertEquals("SL1000100", migrated.users.first { it.id == "cae" }.registration)
+        assertEquals(before.credentials, migrated.credentials)
+        assertEquals(before.notices, migrated.notices)
+        assertEquals(before.users.filter { it.id != "cae" }, migrated.users.filter { it.id != "cae" })
+    }
+
 }

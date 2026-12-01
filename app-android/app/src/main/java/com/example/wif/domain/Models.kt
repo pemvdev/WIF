@@ -9,10 +9,10 @@ enum class Role(val label: String) { STUDENT("Aluno"), TEACHER("Professor"), COO
 data class User(val id: String, val name: String, val registration: String, val role: Role, val courseId: String, val classIds: Set<String>, val active: Boolean = true)
 
 @Serializable
-data class DemoData(val users: List<User> = DemoFixtures.users, val classes: List<SchoolClass> = ClassFixtures.classes, val notices: List<Notice> = NoticeFixtures.notices, val histories: List<AcademicHistory> = HistoryFixtures.histories)
+data class DemoData(val users: List<User> = DemoFixtures.users, val classes: List<SchoolClass> = ClassFixtures.classes, val notices: List<Notice> = NoticeFixtures.notices, val histories: List<AcademicHistory> = HistoryFixtures.histories, val credentials: List<PasswordCredential> = LocalAccountFixtures.credentials, val notifiedNotices: Map<String, Set<String>> = emptyMap())
 
 object DemoFixtures {
-    val users = listOf( User("student", "Mariana Oliveira", "SL3012456", Role.STUDENT, "ADS", setOf("ads2024")), User("teacher", "Ricardo Almeida", "SL1023871", Role.TEACHER, "ADS", setOf("ads2024", "ads2025")), User("coordinator", "Ana Beatriz Costa", "SL1021456", Role.COORDINATOR, "ADS", emptySet()), User("cae", "Equipe CAE", "SL1000001", Role.CAE, "", emptySet()), User("other-student", "Lucas Pereira", "SL3012457", Role.STUDENT, "INFO", setOf("info2026")), User("ads-student", "João Santos", "SL3012458", Role.STUDENT, "ADS", setOf("ads2025")) )
+    val users = listOf( User("student", "Mariana Oliveira", "SL3012456", Role.STUDENT, "ADS", setOf("ads2024")), User("teacher", "Ricardo Almeida", "SL1023871", Role.TEACHER, "ADS", setOf("ads2024", "ads2025")), User("coordinator", "Ana Beatriz Costa", "SL1021456", Role.COORDINATOR, "ADS", emptySet()), User("cae", "Equipe CAE", "SL1000100", Role.CAE, "", emptySet()), User("other-student", "Lucas Pereira", "SL3012457", Role.STUDENT, "INFO", setOf("info2026")), User("ads-student", "João Santos", "SL3012458", Role.STUDENT, "ADS", setOf("ads2025")) )
 }
 
 class DomainException(message: String) : IllegalArgumentException(message)

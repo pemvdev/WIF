@@ -1,40 +1,58 @@
 package com.example.wif.domain
 
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 interface AuthRepository {
     val session: StateFlow<String?>
-    suspend fun enterDemo(role: Role)
+    suspend fun login(registration: String, password: String)
     suspend fun requireUser(): User
     fun signOut()
-    fun institutionalLogin(registration: String, password: String)
 }
 
-class DemoAuthRepository(private val store: DemoStore, private val demoEnabled: Boolean) : AuthRepository {
+class LocalAuthRepository(private val store: DemoStore, private val passwordHasher: PasswordHasher, private val now: () -> Long = { System.nanoTime() / 1_000_000 }) : AuthRepository {
     private val currentSession = MutableStateFlow<String?>(null)
     override val session: StateFlow<String?> = currentSession
+    private val mutex = Mutex()
+    private val generation = AtomicLong()
+    private val sessionLock = Any()
+    private var failures = 0
+    private var blockedUntil = 0L
 
-    override suspend fun enterDemo(role: Role) {
-        ensure(demoEnabled, "Demonstração indisponível nesta versão.")
-        val user = store.data.first().users.firstOrNull { it.role == role && it.active }
-        ensure(user != null, "Não há usuário ativo para este perfil.")
-        currentSession.value = user!!.id
+    override suspend fun login(registration: String, password: String) = mutex.withLock {
+        val attemptGeneration = synchronized(sessionLock) { currentSession.value = null; generation.get() }
+        val normalized = registration.trim().uppercase(Locale.ROOT)
+        ensure(normalized.matches(Regex("[A-Z]{2}[0-9]{5,10}")) && password.length in 8..128, "Prontuário ou senha inválidos.")
+        ensure(blockedUntil == 0L || now() >= blockedUntil, "Muitas tentativas. Aguarde cinco minutos e tente novamente.")
+        val snapshot = store.data.first()
+        val user = snapshot.users.firstOrNull { it.registration == normalized && it.active }
+        val credential = snapshot.credentials.firstOrNull { it.userId == user?.id }
+        val valid = withContext(Dispatchers.Default) { passwordHasher.matches(password, credential ?: LocalAccountFixtures.credentials.first()) }
+        val latest = store.data.first()
+        if (!valid || user == null || credential == null || latest.users.none { it == user && it.active } || credential !in latest.credentials) {
+            failures++
+            if (failures >= 5) { blockedUntil = now() + 300_000; failures = 0 }
+            throw DomainException("Prontuário ou senha inválidos.")
+        }
+        synchronized(sessionLock) {
+            ensure(generation.get() == attemptGeneration, "O acesso foi cancelado. Entre novamente.")
+            failures = 0
+            currentSession.value = user.id
+        }
     }
 
     override suspend fun requireUser(): User {
-        ensure(demoEnabled, "A integração institucional ainda não está configurada.")
         val user = store.data.first().users.firstOrNull { it.id == currentSession.value && it.active }
         ensure(user != null, "Sua sessão terminou. Entre novamente.")
         return user!!
     }
 
-    override fun signOut() { currentSession.value = null }
-
-    override fun institutionalLogin(registration: String, password: String) {
-        ensure(registration.trim().matches(Regex("(?i)[A-Z]{2}[0-9]{5,10}")), "Informe um prontuário válido, como SL1234567.")
-        ensure(password.isNotBlank() && password.length <= 256, "Informe uma senha de até 256 caracteres.")
-        throw DomainException("O acesso institucional depende da homologação do SUAP. Nenhuma credencial foi enviada ou armazenada.")
-    }
+    override fun signOut() { synchronized(sessionLock) { generation.incrementAndGet(); currentSession.value = null } }
 }
