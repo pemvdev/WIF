@@ -8,6 +8,7 @@ import com.example.wif.domain.DemoStore
 
 class AppContainer(context: Context) {
     val classes: com.example.wif.domain.ClassRepository by lazy { com.example.wif.domain.DemoClassRepository(store, auth) }
+    val users: com.example.wif.domain.UserRepository by lazy { com.example.wif.domain.DemoUserRepository(store, auth) }
     val store: DemoStore = LocalDemoStore(context.applicationContext)
     val auth: AuthRepository = DemoAuthRepository(store, BuildConfig.DEMO_MODE)
 }
