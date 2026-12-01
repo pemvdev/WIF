@@ -8,11 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -37,13 +37,12 @@ fun WifApp(viewModel: AppViewModel) {
     val session by viewModel.session.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val user = data.users.firstOrNull { it.id == session && it.active }
-    Scaffold(topBar = {
-        TopAppBar(title = { Column { Text("IFSP / Campus Salto", style = MaterialTheme.typography.titleMedium); Text("WarnIF", style = MaterialTheme.typography.labelMedium) } }, actions = {
-            if (user != null) TextButton(onClick = { viewModel.container.auth.signOut() }) { Text("Sair") }
-        })
-    }) { padding ->
+    Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (BuildConfig.DEMO_MODE) Text("DEMONSTRAÇÃO • Dados fictícios neste dispositivo", Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            if (user != null) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("Demonstração • Dados fictícios", Modifier.weight(1f).padding(horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                TextButton(onClick = { viewModel.container.auth.signOut() }) { Text("Sair") }
+            }
             if (user == null) LoginScreen(viewModel) else HomeScreen(user, viewModel)
         }
     }
@@ -52,64 +51,42 @@ fun WifApp(viewModel: AppViewModel) {
 
 @Composable
 private fun LoginScreen(viewModel: AppViewModel) {
-    var registration by rememberSaveable { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
     var chooseProfile by rememberSaveable { mutableStateOf(false) }
     BackHandler(chooseProfile) { chooseProfile = false }
-    Page {
-        Heading("Seu campus. Mais conectado.", "Avisos, turmas e sua vida acadêmica em um só lugar.")
-        if (chooseProfile) {
-            Heading("Escolha um perfil", "A demonstração não exige credenciais e não acessa o SUAP.")
-            Role.entries.forEach { role -> Button(onClick = { viewModel.execute { viewModel.container.auth.enterDemo(role) } }, modifier = Modifier.fillMaxWidth()) { Text(role.label) } }
-            TextButton(onClick = { chooseProfile = false }) { Text("Voltar para o acesso") }
-        } else {
-            Panel {
-                Heading("Acesse sua conta", "Use suas credenciais institucionais após a homologação do SUAP.")
-                Field("Prontuário", registration, 12) { registration = it }
-                OutlinedTextField(value = password, onValueChange = { if (it.length <= 256) password = it }, label = { Text("Senha SUAP") }, visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
-                TextButton(onClick = { viewModel.execute { throw DomainException("Para recuperar sua senha, utilize o portal institucional do SUAP. Este aplicativo ainda não está conectado ao serviço.") } }) { Text("Esqueci minha senha") }
-                Button(onClick = {
-                    val submittedPassword = password
-                    password = ""
-                    viewModel.execute { viewModel.container.auth.institutionalLogin(registration, submittedPassword) }
-                }, modifier = Modifier.fillMaxWidth()) { Text("Entrar com conta institucional") }
-                Text("Integração SUAP pendente. Credenciais não são transmitidas nem armazenadas.", style = MaterialTheme.typography.bodySmall)
-            }
-            if (BuildConfig.DEMO_MODE) Button(onClick = { password = ""; chooseProfile = true }, modifier = Modifier.fillMaxWidth()) { Text("Explorar demonstração") }
-        }
-    }
+    if (chooseProfile) Page {
+        Heading("Escolha um perfil", "Demonstração com dados fictícios. Sem conexão com o SUAP.")
+        Role.entries.forEach { role -> Button(onClick = { viewModel.execute { viewModel.container.auth.enterDemo(role) } }, modifier = Modifier.fillMaxWidth()) { Text(role.label) } }
+        TextButton(onClick = { chooseProfile = false }) { Text("Voltar para o acesso") }
+    } else br.edu.ifsp.salto.wif.ui.screens.LoginScreen(errorMessage = null, onLoginSubmit = { registration, password -> viewModel.execute { viewModel.container.auth.institutionalLogin(registration, password) } }, onClearError = {}, demoContent = {
+        if (BuildConfig.DEMO_MODE) TextButton(onClick = { chooseProfile = true }, modifier = Modifier.fillMaxWidth()) { Text("Explorar demonstração") }
+    })
 }
 
 @Composable
 fun HomeScreen(user: User, viewModel: AppViewModel) {
-    var tab by rememberSaveable(user.id) { mutableStateOf("Início") }
-    val tabs = if (user.role == Role.STUDENT) listOf("Início", "Perfil") else listOf("Início", "Turmas", "Perfil")
+    val tabs = when (user.role) {
+        Role.STUDENT -> listOf("Perfil")
+        Role.CAE -> listOf("Turmas", "Perfil")
+        else -> listOf("Turmas", "Perfil")
+    }
+    var tab by rememberSaveable(user.id) { mutableStateOf(tabs.first()) }
     Column {
         Column(Modifier.weight(1f)) {
             when (tab) {
                 "Turmas" -> ClassScreen(user, viewModel)
-                "Perfil" -> Page { ProfileScreen(user, viewModel) }
-                else -> Page {
-                    Heading("Olá, ${user.name.substringBefore(' ')}", user.role.label)
-                    if (user.role != Role.STUDENT) Button(onClick = { tab = "Turmas" }) { Text("Consultar turmas") }
-                    ProfileScreen(user, viewModel)
-                }
+                "Perfil" -> ProfileScreen(user, viewModel)
+                else -> ProfileScreen(user, viewModel)
             }
         }
-        androidx.compose.material3.NavigationBar {
-            tabs.forEach { item -> NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { Text(item.take(1)) }, label = { Text(item) }) }
+        androidx.compose.material3.NavigationBar(containerColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.Surface) {
+            tabs.forEach { item ->
+                NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { IconForTab(item) }, label = { Text(item, style = MaterialTheme.typography.labelSmall) }, colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreenSoft, selectedIconColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen, selectedTextColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen))
+            }
         }
     }
 }
 
 @Composable
 fun ProfileScreen(user: User, viewModel: AppViewModel) {
-    Panel {
-        Heading("Meu perfil")
-        Text(user.name)
-        Text("${user.registration} • ${user.role.label}")
-        Text("Curso: ${user.courseId.ifBlank { "Campus" }}")
-        Text("Dados fictícios • Sem sincronização web ou SUAP", style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = { viewModel.container.auth.signOut() }) { Text("Encerrar sessão") }
-    }
+    br.edu.ifsp.salto.wif.ui.screens.ProfileScreen(currentUser = user.toPresentation(), onSyncClick = { viewModel.execute { throw DomainException("Integração SUAP e web pendente. Os dados são fictícios e locais.") } }, onLogoutClick = { viewModel.container.auth.signOut() })
 }
