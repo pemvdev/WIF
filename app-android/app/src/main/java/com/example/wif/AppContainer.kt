@@ -1,0 +1,12 @@
+package com.example.wif
+
+import android.content.Context
+import com.example.wif.data.LocalDemoStore
+import com.example.wif.domain.AuthRepository
+import com.example.wif.domain.DemoAuthRepository
+import com.example.wif.domain.DemoStore
+
+class AppContainer(context: Context) {
+    val store: DemoStore = LocalDemoStore(context.applicationContext)
+    val auth: AuthRepository = DemoAuthRepository(store, BuildConfig.DEMO_MODE)
+}
