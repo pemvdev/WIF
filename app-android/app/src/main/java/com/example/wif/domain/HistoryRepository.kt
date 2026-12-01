@@ -50,12 +50,6 @@ class DemoHistoryRepository(private val store: DemoStore, private val auth: Auth
 }
 
 object HistoryFixtures {
-    private val results = listOf(
-        SubjectResult("Banco de Dados II", "2026 • 2º semestre", 8.5, 94, AcademicStatus.APPROVED),
-        SubjectResult("Engenharia de Software", "2026 • 2º semestre", 9.0, 96, AcademicStatus.APPROVED),
-        SubjectResult("Redes de Computadores", "2026 • 2º semestre", 7.8, 88, AcademicStatus.APPROVED),
-        SubjectResult("Programação Orientada a Objetos", "2026 • 1º semestre", 8.2, 90, AcademicStatus.APPROVED),
-        SubjectResult("Projeto Integrador", "2026 • 2º semestre", null, 92, AcademicStatus.IN_PROGRESS)
-    )
+    private val results = listOf( SubjectResult("Banco de Dados II", "2026 • 2º semestre", 8.5, 94, AcademicStatus.APPROVED), SubjectResult("Engenharia de Software", "2026 • 2º semestre", 9.0, 96, AcademicStatus.APPROVED), SubjectResult("Redes de Computadores", "2026 • 2º semestre", 7.8, 88, AcademicStatus.APPROVED), SubjectResult("Programação Orientada a Objetos", "2026 • 1º semestre", 8.2, 90, AcademicStatus.APPROVED), SubjectResult("Projeto Integrador", "2026 • 2º semestre", null, 92, AcademicStatus.IN_PROGRESS) )
     val histories = listOf(AcademicHistory("student", "ADS", "ads2024", 2024, "Noturno", results, 1796148000000), AcademicHistory("ads-student", "ADS", "ads2025", 2025, "Noturno", results, 1796148000000), AcademicHistory("other-student", "INFO", "info2026", 2026, "Integral", listOf(SubjectResult("Programação", "2026 • 2º semestre", 8.0, 95, AcademicStatus.APPROVED)), 1796148000000))
 }

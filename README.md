@@ -15,7 +15,7 @@ cd app-android
 
 ## Arquitetura
 
-`ui` contém as telas Compose e o ViewModel. `domain` contém modelos, contratos de repositórios e validações. `data` implementa a persistência local com DataStore e JSON. `AppContainer`, instanciado uma vez em `WifApplication`, registra as dependências por interface. A sessão fica somente em memória e é revalidada em cada operação. Não são armazenadas senhas ou tokens.
+`br.edu.ifsp.salto.wif.ui` contém as telas, componentes e tema adaptados da referência; `com.example.wif.ui` contém o ViewModel e os adaptadores dos casos de uso. `domain` contém modelos, contratos de repositórios e validações. `data` implementa a persistência local com DataStore e JSON. `AppContainer`, instanciado uma vez em `WifApplication`, registra as dependências por interface. A sessão fica somente em memória e é revalidada em cada operação. Não são armazenadas senhas ou tokens.
 
 ## Escopo acordado
 
@@ -27,7 +27,7 @@ Permissões combinam o diagrama com o Documento de Visão e o TAP, conforme alin
 
 - #8 Ver Histórico: consulta por período ou completa, disciplinas, nota, frequência, situação e médias simples; aluno próprio, professor por vínculo de turma, coordenador por curso e CAE por campus. Nenhum lançamento ou alteração acadêmica.
 - #7 Ver Avisos: busca, filtros Todos/Minha turma/Campus, detalhe, abertura de PDF autorizado, contagem de não lidos e marcação idempotente por usuário. Rascunhos não são apresentados aos destinatários.
-- #6 Cadastrar Aviso: publicação, edição de avisos próprios, rascunhos, categoria, destinatários por escopo e anexo PDF validado de até 10 MB. A opção de notificar é simulada; não há envio remoto. Republicar um aviso reinicia a contagem de leitura.
+- #6 Cadastrar Aviso: publicação, edição de avisos próprios, rascunhos, categoria, destinatários por escopo, disciplina/data/horário opcionais e anexo PDF validado de até 10 MB. A opção de notificar é simulada; não há envio remoto. Republicar um aviso reinicia a contagem de leitura.
 - #5 Manter Usuários: cadastro, edição, busca, perfis, vínculos e inativação restritos à CAE; proteção contra duplicidade e bloqueio da própria conta administrativa.
 - #4 Manter Turma: busca, cadastro, edição e inativação; CAE por campus, coordenador por curso e professor com consulta das turmas vinculadas.
 - #3 Login: acesso demonstrativo, sessão, perfis, encerramento e bloqueio explícito de integração não configurada.
@@ -68,3 +68,14 @@ Os testes unitários cobrem regras e contratos; os testes Android cobrem os quat
 ## Ordem das PRs
 
 As PRs são encadeadas para que cada diff apresente o respectivo caso de uso: #9 Login → #10 Turmas → #11 Usuários → #12 Publicação → #13 Consulta de avisos → #14 Histórico. Revise nessa ordem e retargete a próxima PR para `main` após integrar sua base, preservando os commits das dependências. Nenhuma PR foi mesclada automaticamente. A branch de histórico contém a aplicação completa para testes locais.
+
+
+## Origem da interface
+
+Interface adaptada de https://github.com/ThalesAndre/warnif-app, commit `f74f347`. São reutilizados modelos de apresentação, componentes, identidade visual, telas e utilitários Java; os contratos de domínio, a autenticação demonstrativa e a persistência local do WIF continuam em uso para preservar os dados e as permissões já validados. Não incorporamos o banco com senhas em texto puro ou mensagens de sincronização sem serviço configurado.
+
+A adaptação mantém os mesmos números, autores e responsáveis das PRs #9–#14 e os mesmos nomes de branches. As bases foram incorporadas às branches dependentes com commits, sem force-push e sem substituir PRs. As versões anteriores também foram preservadas em referências Git locais `refs/backup/antes-warnif/`.
+
+Diferenças intencionais da referência: conta institucional continua indisponível até homologação; nenhuma senha é armazenada; o cadastro CAE não define credenciais; professor pode vincular múltiplas turmas; o total de estudantes e a contagem de leitura são calculados dos vínculos; histórico ausente não exibe notas de terceiros; anexos são copiados e validados; exclusão de aviso exige autoria e confirmação. O alerta automático de possíveis dados pessoais é preventivo, sem garantia de conformidade legal. Campos opcionais de data/horário são rótulos informativos, limitados a 80 caracteres, sem agendamento remoto.
+
+A adaptação adiciona `material-icons-core` para reutilizar os ícones da referência; as demais dependências e a configuração de SDK/Gradle existentes são preservadas. A tipografia deixa a cor dos textos herdar o contexto do Material, garantindo contraste correto nos botões verdes. As buscas ficam limitadas a 120 caracteres e erros de metadados do seletor de PDF são tratados antes da importação validada.

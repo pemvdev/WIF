@@ -21,7 +21,8 @@ class SessionRevocationTest {
             { DemoClassRepository(store, auth).save(ClassFixtures.classes.first().copy(name = "Alteração pendente")) },
             { DemoUserRepository(store, auth).save(DemoFixtures.users.first().copy(name = "Alteração pendente")) },
             { DemoNoticeRepository(store, auth, MemoryPdfStorage()).save(NoticeInput(category = NoticeCategory.CAMPUS, targetClassId = null, title = "Aviso pendente", message = "Mensagem", publish = true)) },
-            { DemoNoticeReader(store, auth, MemoryPdfStorage()).markRead("campus") }
+            { DemoNoticeReader(store, auth, MemoryPdfStorage()).markRead("campus") },
+            { DemoNoticeRepository(store, auth, MemoryPdfStorage()).delete("campus") }
         )
         val original = backing.data.value
         operations.forEach { operation ->
