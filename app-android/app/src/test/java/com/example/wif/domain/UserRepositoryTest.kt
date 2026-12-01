@@ -30,4 +30,15 @@ class UserRepositoryTest {
         repository.save(student.copy(active = false))
         assertEquals(false, repository.list().first { it.id == student.id }.active)
     }
+    @Test fun studentsHaveOneClassAndTeachersCanSpanCourses() = runBlocking<Unit> {
+        val store = MemoryDemoStore()
+        val auth = DemoAuthRepository(store, true)
+        auth.enterDemo(Role.CAE)
+        val repository = DemoUserRepository(store, auth)
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(DemoFixtures.users.first().copy(classIds = setOf("ads2024", "ads2025"))) } }
+        repository.save(DemoFixtures.users.first { it.id == "teacher" }.copy(classIds = setOf("ads2024", "info2026"), courseIds = setOf("ADS", "INFO")))
+        assertEquals(setOf("ADS", "INFO"), repository.list().first { it.id == "teacher" }.courseIds)
+        assertEquals(1, store.data.value.membershipChanges.size)
+    }
+
 }
