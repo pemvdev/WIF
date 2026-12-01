@@ -70,6 +70,6 @@ public final class SuapCredentialsValidator {
     }
 
     public static String formatGradePtBr(double grade) {
-        return String.format(new Locale.forLanguageTag("pt-BR"), "%.1f", grade);
+        return String.format(Locale.forLanguageTag("pt-BR"), "%.1f", grade);
     }
 }
