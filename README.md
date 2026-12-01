@@ -1,12 +1,12 @@
 # WIF — WarnIF
 
-Aplicativo Android em Kotlin e Jetpack Compose para comunicação acadêmica do IFSP Campus Salto.
+Aplicativo Android em Kotlin e Jetpack Compose para avisos entre professores e alunos. Não gerencia notas, frequência de alunos, currículo ou grade de horários.
 
 ## Executar
 
-Abra `app-android` no Android Studio e aguarde a sincronização. Execute a variante `debug` em um dispositivo ou emulador Android 7.0 ou superior. O projeto utiliza o SDK 37 e o JDK indicado pelo Gradle/Android Studio.
+Abra `app-android` no Android Studio, faça **Sync Now** e execute a variante `debug` em Android 7.0 ou superior. O projeto usa SDK 37 e o JDK configurado pelo Android Studio.
 
-Entre com prontuário e senha. Não há escolha manual de perfil: o perfil vem do cadastro autenticado. As quatro contas de teste usam a senha pública `ifsp2026`, como na versão de referência:
+As contas fictícias iniciais usam a senha pública `ifsp2026`:
 
 | Perfil | Prontuário |
 | --- | --- |
@@ -15,82 +15,61 @@ Entre com prontuário e senha. Não há escolha manual de perfil: o perfil vem d
 | Coordenadora — Ana Beatriz Costa | `SL1021456` |
 | Equipe CAE | `SL1000100` |
 
-Essas contas são fictícias e funcionam nas variantes debug e release. Não utilize senhas reais do SUAP. A CAE pode definir senhas diferentes para novos usuários ou redefinir as existentes. Veja [login local e notificações](docs/login-notificacoes.md) para os contratos, a migração e as limitações.
+O perfil vem do cadastro autenticado, sem seletor de demonstração. A CAE define a senha inicial dos novos usuários e pode redefini-la. Não utilize credenciais reais do SUAP.
 
 ```powershell
 cd app-android
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-## Arquitetura
+## Fluxos por perfil
 
-`br.edu.ifsp.salto.wif.ui` contém as telas, componentes e tema adaptados da referência; `com.example.wif.ui` contém o ViewModel e os adaptadores dos casos de uso. `domain` contém modelos, contratos de repositórios e validações. `data` implementa a persistência local com DataStore e JSON. `AppContainer`, instanciado uma vez em `WifApplication`, registra as dependências por interface. A sessão fica somente em memória e é revalidada em cada operação. São armazenados somente salt e hash das senhas, nunca a senha original; nenhum token é persistido. A derivação PBKDF2-HMAC-SHA256 usa Bouncy Castle para manter compatibilidade com Android 7/8 e é executada fora da thread de interface.
+| Perfil | Acesso |
+| --- | --- |
+| Aluno | Apenas avisos recebidos dos próprios professores, PDF autorizado, confirmação de leitura e perfil; um curso e uma turma |
+| Professor | Turmas vinculadas, publicação para uma ou várias turmas e histórico dos próprios avisos; vários cursos e turmas |
+| Coordenador | Consulta das turmas explicitamente coordenadas no seu curso, participantes, avisos gerais nesse escopo e histórico por professor/turma/período |
+| CAE | Cadastro e manutenção de usuários e turmas, transferências, histórico de vínculos e consulta dos avisos dos professores no campus |
 
-## Escopo acordado
+Somente professores publicam avisos. Os destinatários são fixados na primeira publicação: transferir um aluno não altera quem recebeu o comunicado original. Uma edição cria nova versão e reinicia as confirmações de leitura dessa versão. Cancelar preserva o conteúdo e a auditoria.
 
-Implementação local com contas autenticadas e dados acadêmicos fictícios enquanto a integração SUAP está pendente. Existem alertas nativos do Android, mas não envio entre aparelhos: backend compartilhado e Firebase ainda não foram disponibilizados. As regras de autorização são aplicadas nos repositórios locais; um futuro backend também deverá validar identidade, permissões e escopos sem confiar no cliente.
+A **frequência por avisos** é um indicador declaratório: `(aulas realizadas informadas + faltas compensadas) ÷ (aulas realizadas informadas + faltas informadas) × 100`. Sem registros, aparece “Sem registros”. Não representa frequência oficial: não há grade de horários nem registro de aulas que deixaram de ser comunicadas. Veja [regras, decisões e contratos](docs/requisitos-avisos.md).
 
-Permissões combinam o diagrama com o Documento de Visão e o TAP, conforme alinhado: CAE administra campus, coordenador administra seu curso, professor opera suas turmas e aluno consulta apenas os próprios dados e comunicados destinados a ele. O perfil é carregado do usuário autenticado e não pode ser escolhido na tela de acesso.
+## Dados e notificações
 
-## Entregas
+Os dados ficam no armazenamento privado deste aparelho, em DataStore com JSON; PDFs importados ficam em arquivos privados. A sessão permanece somente na memória do processo. As senhas são persistidas como salt e hash PBKDF2-HMAC-SHA256, nunca em texto puro. O ViewModel não expõe hashes de credenciais. Backup e transferência automática dos dados estão desabilitados.
 
-- #8 Ver Histórico: consulta por período ou completa, disciplinas, nota, frequência, situação e médias simples; aluno próprio, professor por vínculo de turma, coordenador por curso e CAE por campus. Nenhum lançamento ou alteração acadêmica.
-- #7 Ver Avisos: busca, filtros Todos/Minha turma/Campus, detalhe, abertura de PDF autorizado, contagem de não lidos e marcação idempotente por usuário. Rascunhos não são apresentados aos destinatários.
-- #6 Cadastrar Aviso: publicação, edição de avisos próprios, rascunhos, categoria, destinatários por escopo, disciplina/data/horário opcionais e anexo PDF validado de até 10 MB. A opção de notificar gera alertas locais para a conta de aluno autorizada, quando houver permissão no Android; não há envio remoto. Republicar um aviso reinicia a contagem de leitura.
-- #5 Manter Usuários: cadastro, edição, busca, perfis, vínculos e inativação restritos à CAE; proteção contra duplicidade e bloqueio da própria conta administrativa; senha obrigatória para novos usuários e redefinição opcional nas edições.
-- #4 Manter Turma: busca, cadastro, edição e inativação; CAE por campus, coordenador por curso e professor com consulta das turmas vinculadas.
-- #3 Login: prontuário e senha, validação do usuário ativo, limitação de tentativas, sessão em memória e encerramento. A integração SUAP permanece separada e pendente.
+O Android solicita permissão de notificação para o aluno quando necessário. Os alertas são **locais**, sem envio entre celulares. Para testar, publique como professor, saia e entre como aluno no mesmo aparelho. Negar a permissão não bloqueia a consulta dos avisos. Edições podem gerar novo alerta; avisos lidos, cancelados ou sem autorização deixam de ter alerta ativo. A notificação usa texto genérico e revalida o acesso ao abrir. Veja [login e notificações](docs/login-notificacoes.md).
 
-## Integração futura
+Não há backend, Firebase ou integração SUAP nesta entrega, conforme o escopo acordado. Uma implantação compartilhada deverá autenticar e autorizar cada operação no servidor. As regras atuais são validadas nos repositórios locais; não fornecem proteção contra modificação do aplicativo no próprio aparelho.
 
-Antes de disponibilizar para uso real, fornecer o contrato homologado do SUAP e um backend com autenticação institucional, autorização por escopo, limites de requisição, auditoria e armazenamento seguro. Implementar novos adaptadores dos contratos de repositórios, remover dados fictícios e validar em homologação. O aplicativo não lança nem altera notas ou frequência.
+## Arquitetura e contratos
 
-
-## Contratos e decisões para revisão
+`br.edu.ifsp.salto.wif.ui` reúne componentes e telas adaptados da [referência WarnIF](https://github.com/ThalesAndre/warnif-app), commit `f74f347`. `com.example.wif.ui` integra esses componentes aos casos de uso. `domain` contém contratos e regras; `data` implementa armazenamento, hashes, PDFs e notificações. `AppContainer`, instanciado por `WifApplication`, registra as dependências por interface.
 
 | Contrato | Entrada e resultado | Regra principal |
-|---|---|---|
-| `AuthRepository` | Prontuário e senha → sessão local | Senha de 8 a 128 caracteres; hash salgado; usuário ativo; cinco falhas bloqueiam novas tentativas por cinco minutos no processo atual |
-| `ClassRepository` | Dados da turma → criação/atualização; consulta → turmas autorizadas | Curso existente não muda; nomes únicos por curso; inativação preserva vínculos |
-| `UserRepository` | Dados do usuário e senha opcional → criação/atualização; consulta → usuários | Somente CAE; senha obrigatória na criação; vazio mantém a senha na edição; prontuário único; turmas do curso; sem bloqueio da própria conta CAE |
-| `NoticeRepository` | Categoria, destinatário, título, mensagem, PDF e publicação → aviso/rascunho | Autor vem da sessão; professor por turma, coordenador por curso, CAE por campus |
-| `NoticeReader` | Identificador → aviso autorizado; leitura → confirmação persistida | Sem rascunhos; leitura individual idempotente; PDF exige acesso ao aviso |
-| `HistoryRepository` | Estudante → histórico ou ausência de dados | Consulta sem alteração; estudante próprio, docente por turma, coordenação por curso, CAE por campus |
+| --- | --- | --- |
+| `AuthRepository` | Prontuário/senha → sessão | Conta ativa, senha de 8 a 128 caracteres, limitação de tentativas e logout |
+| `ClassRepository` | Turma → gravação; turma → participantes | CAE escreve; coordenação consulta vínculos explícitos; conclusão é definitiva |
+| `UserRepository` | Usuário/senha opcional → gravação | CAE, prontuário único, aluno com uma turma, professor com vários cursos e histórico de vínculos |
+| `NoticeRepository` | Conteúdo/turmas/ocorrência/PDF → publicação ou rascunho | Professor autenticado; turmas ativas; audiência fixa, versões e cancelamento lógico |
+| `NoticeReader` | ID → leitura/PDF autorizado | Apenas publicação autorizada; confirmação individual com horário |
+| `HistoryRepository` | Professor/turma/período → avisos e indicador | Professor próprio, coordenação nas turmas coordenadas, CAE no campus; aluno sem acesso |
 
-Os métodos de persistência são suspensos e retornam `Unit`: o estado atualizado é recebido pelo fluxo do DataStore. `DomainException` contém mensagens de validação apresentáveis; falhas internas recebem mensagem genérica. A sessão é revalidada também dentro da atualização atômica para impedir gravações pendentes após logout. A interface bloqueia submissões simultâneas, preserva formulários na rotação e informa operações em andamento. As senhas digitadas permanecem somente em memória e são limpas ao enviar; seus hashes não são expostos no estado de apresentação do ViewModel.
+Operações de escrita retornam `Unit`; as atualizações chegam pelo fluxo do DataStore. A autorização é revalidada na alteração atômica, inclusive após logout. Senhas e validação criptográfica são processadas fora da interface. Erros internos recebem mensagem genérica. Anexos têm assinatura PDF validada e limite de 10 MB. Arquivos abandonados permanecem privados até limpar os dados do app; não há coleta automática de PDFs nesta versão.
 
-Dados antigos da demonstração recebem novas coleções pelos valores padrão de serialização, sem perder os usuários existentes. Os dados locais não são sincronizados entre celulares: para observar publicação, alerta e leitura, saia da conta de professor e entre na conta de aluno no mesmo dispositivo. PDFs permanecem no armazenamento privado, com compartilhamento temporário de leitura; backup e transferência dos dados estão desabilitados. Arquivos importados que sejam abandonados ou removidos de um rascunho permanecem locais até limpar os dados do aplicativo; a demonstração não implementa coleta desses arquivos.
+## Validação
 
-As médias do histórico são médias aritméticas das notas disponíveis e das frequências fictícias. Nota ainda não informada aparece como “Não disponível”; não é convertida para zero. Os indicadores oficiais e eventuais ponderações dependerão do contrato SUAP.
+```powershell
+.\gradlew.bat :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug :app:lintRelease '-Pkotlin.incremental=false' --max-workers=2
+```
 
-## Roteiro de validação
+Os testes unitários cobrem autorização, vínculos, hashes, migração, audiência fixa, leitura, versões, cancelamento e indicadores. A suíte Android cobre acesso, turmas, cadastro, consulta por professor, publicação/leitura, PDFs e notificações. Execute `:app:connectedDebugAndroidTest` em um dispositivo de testes: os cenários restauram os dados fictícios.
 
-1. Entre com cada conta da tabela e encerre a sessão. Teste senha incorreta, usuário inativo e redefinição pela CAE; a seleção de perfil foi removida.
-2. Como CAE ou coordenador, abra Turmas, cadastre e edite uma turma. Teste duplicidade e inativação. Coordenador não acessa outro curso; professor apenas consulta seus vínculos.
-3. Como CAE, abra Usuários, cadastre um aluno com prontuário único, senha de 8 a 128 caracteres e turma do curso. Busque pelo prontuário, edite e inative. A própria conta administrativa não pode ser desativada ou perder o perfil CAE.
-4. Como professor, abra Avisos → Meus avisos, salve um rascunho e publique para sua turma. Teste PDF válido, falso PDF e arquivo acima de 10 MB. Ative a opção de gerar alerta local; não existe envio entre celulares.
-5. Saia e entre como Aluno no mesmo dispositivo. Permita notificações, confira o alerta na barra do aparelho e toque para abrir o aviso. Marque como lido. Volte como professor e confira a contagem. Rascunhos e avisos de outro curso não aparecem ao aluno.
-6. Abra Histórico. Como aluno, consulte disciplinas por período e histórico completo. Como servidor, selecione apenas estudantes disponíveis no seu escopo. Dados de demonstração não equivalem a uma consulta SUAP.
+## Revisão das PRs existentes
 
-Os testes unitários cobrem regras, hashes, credenciais, migração e contratos; os testes Android cobrem os quatro perfis, manutenção de turmas, cadastro de aluno, publicação/leitura, consulta do histórico, validação real de PDFs e notificação nativa com abertura protegida do aviso. Execute `./gradlew :app:connectedDebugAndroidTest` com emulador ou dispositivo conectado. A suíte restaura os dados fictícios antes dos cenários; use um dispositivo de demonstração. GitHub Actions executa compilação debug, testes unitários e lint em cada PR.
+As PRs permanecem encadeadas e com seus autores: [#9 Login](https://github.com/pemvdev/WIF/pull/9) → [#10 Turmas](https://github.com/pemvdev/WIF/pull/10) → [#11 Usuários](https://github.com/pemvdev/WIF/pull/11) → [#12 Publicação](https://github.com/pemvdev/WIF/pull/12) → [#13 Leitura](https://github.com/pemvdev/WIF/pull/13) → [#14 Histórico docente](https://github.com/pemvdev/WIF/pull/14) → [#15 Integração da interface, login e notificações](https://github.com/pemvdev/WIF/pull/15).
 
-## Ordem das PRs
+A versão completa para testes está em `feat/refinar-ux-ui-identidade-visual`. Os nomes das branches existentes foram preservados; o antigo nome de histórico acadêmico não descreve mais o fluxo final. Nenhuma PR nova é necessária. Após integrar uma base, retargete a próxima para `main`, respeitando a ordem.
 
-As PRs são encadeadas para que cada diff apresente o respectivo caso de uso: #9 Login → #10 Turmas → #11 Usuários → #12 Publicação → #13 Consulta de avisos → #14 Histórico. Revise nessa ordem e retargete a próxima PR para `main` após integrar sua base, preservando os commits das dependências. Nenhuma PR foi mesclada automaticamente. A branch de histórico contém a aplicação completa para testes locais.
-
-
-## Origem da interface
-
-Interface adaptada de https://github.com/ThalesAndre/warnif-app, commit `f74f347`. São reutilizados modelos de apresentação, componentes, identidade visual, telas e utilitários Java; os contratos de domínio, a autenticação demonstrativa e a persistência local do WIF continuam em uso para preservar os dados e as permissões já validados. Não incorporamos o banco com senhas em texto puro ou mensagens de sincronização sem serviço configurado.
-
-A adaptação mantém os mesmos números, autores e responsáveis das PRs #9–#14 e os mesmos nomes de branches. As bases foram incorporadas às branches dependentes com commits, sem force-push e sem substituir PRs. As versões anteriores também foram preservadas em referências Git locais `refs/backup/antes-warnif/`.
-
-Diferenças intencionais da referência: conta institucional continua indisponível até homologação; senhas são armazenadas apenas como hashes e a CAE define credenciais locais; professor pode vincular múltiplas turmas; o total de estudantes e a contagem de leitura são calculados dos vínculos; histórico ausente não exibe notas de terceiros; anexos são copiados e validados; exclusão de aviso exige autoria e confirmação. O alerta automático de possíveis dados pessoais é preventivo, sem garantia de conformidade legal. Campos opcionais de data/horário são rótulos informativos, limitados a 80 caracteres, sem agendamento remoto.
-
-A adaptação adiciona `material-icons-core` para reutilizar os ícones da referência; a configuração de SDK/Gradle existente é preservada. Também atualizamos DataStore para 1.3.0 e estabelecemos graphics-path 1.1.0 como mínimo da dependência transitiva, corrigindo o aviso nativo observado no emulador de páginas de 16 KB. A tipografia deixa a cor dos textos herdar o contexto do Material, garantindo contraste correto nos botões verdes. As buscas ficam limitadas a 120 caracteres e erros de metadados do seletor de PDF são tratados antes da importação validada.
-
-Após atualizar as branches no Android Studio, faça **Sync Now**, **Build → Clean Project** e execute a variante `debug`. Uma compilação limpa evita reaproveitar artefatos anteriores à troca da interface e das bibliotecas nativas. A compatibilidade foi conferida abrindo o app no Pixel 9 / Android 17 com páginas de 16 KB (`getconf PAGE_SIZE = 16384`), sem o aviso inicial. Referências técnicas: [DataStore](https://developer.android.com/jetpack/androidx/releases/datastore), [Graphics](https://developer.android.com/jetpack/androidx/releases/graphics) e [páginas de 16 KB](https://developer.android.com/guide/practices/page-sizes).
-
-## Refinamento de UX/UI
-
-A revisão visual aplica a logo fornecida ao acesso, aos cabeçalhos e aos ícones Android e padroniza a experiência de todos os perfis. Veja [as alterações, os motivos e as capturas](docs/design/README.md). A nova branch `feat/refinar-ux-ui-identidade-visual` depende da aplicação completa da PR #14; as PRs #9–#14 e seus autores permanecem preservados.
+O refinamento visual e a logo fornecida estão documentados em [design](docs/design/README.md). Capturas antigas que mostrem notas ou seleção de demonstração são históricas e não descrevem o escopo atual. DataStore 1.3.0, graphics-path 1.1.0 e o suporte a páginas de 16 KB são preservados.

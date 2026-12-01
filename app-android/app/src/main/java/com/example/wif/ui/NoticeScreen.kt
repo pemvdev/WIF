@@ -24,16 +24,7 @@ import com.example.wif.domain.canReadNotice
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoticeHub(user: User, viewModel: AppViewModel, initialNoticeId: String? = null, onNotificationHandled: () -> Unit = {}) {
-    var published by rememberSaveable(user.id) { mutableStateOf(false) }
-    var editingId by rememberSaveable(user.id) { mutableStateOf<String?>(null) }
-    LaunchedEffect(initialNoticeId) { if (initialNoticeId != null) published = false }
-    Column {
-        if (user.role != Role.STUDENT) PrimaryTabRow(selectedTabIndex = if (published) 1 else 0) {
-            Tab(selected = !published, onClick = { published = false }, text = { Text("Recebidos") })
-            Tab(selected = published, onClick = { editingId = null; published = true }, text = { Text("Meus avisos") })
-        }
-        Column(Modifier.weight(1f)) { if (published) PublishScreen(user, viewModel, editingId) else NoticeScreen(user, viewModel, onPublish = { id -> editingId = id; published = true }, initialNoticeId = initialNoticeId, onNotificationHandled = onNotificationHandled) }
-    }
+    if (user.role == Role.TEACHER) PublishScreen(user, viewModel) else NoticeScreen(user, viewModel, initialNoticeId = initialNoticeId, onNotificationHandled = onNotificationHandled)
 }
 
 @Composable

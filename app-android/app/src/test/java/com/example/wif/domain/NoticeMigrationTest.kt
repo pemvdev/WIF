@@ -13,10 +13,10 @@ class NoticeMigrationTest {
         val auth = LocalAuthRepository(store, Pbkdf2PasswordHasher())
         auth.loginAs(Role.TEACHER)
         val repository = DemoNoticeRepository(store, auth, MemoryPdfStorage())
-        val input = NoticeInput(category = NoticeCategory.ACADEMIC, targetClassId = "ads2024", title = "Aviso acadêmico", message = "Encontro no laboratório.", publish = true, subjectName = "Banco de Dados II", eventDateLabel = "01/12/2026", eventTimeLabel = "19h")
+        val input = NoticeInput(category = NoticeCategory.ACADEMIC, targetClassId = "ads2024", title = "Aviso acadêmico", message = "Encontro no laboratório.", publish = true, eventDateLabel = "2026-12-01", eventTimeLabel = "19:00")
         repository.save(input)
-        assertEquals("Banco de Dados II", repository.authored().last().subjectName)
-        assertEquals("19h", repository.authored().last().eventTimeLabel)
+        assertEquals("2026-12-01", repository.authored().last().eventDateLabel)
+        assertEquals("19:00", repository.authored().last().eventTimeLabel)
         assertThrows(DomainException::class.java) { runBlocking { repository.save(input.copy(eventDateLabel = "x".repeat(81))) } }
     }
 
@@ -28,7 +28,7 @@ class NoticeMigrationTest {
         assertThrows(DomainException::class.java) { runBlocking { repository.delete("class-change") } }
         auth.loginAs(Role.TEACHER)
         repository.delete("class-change")
-        assertFalse(store.data.value.notices.any { it.id == "class-change" })
+        org.junit.Assert.assertNotNull(store.data.value.notices.first { it.id == "class-change" }.cancelledAt)
         auth.signOut()
         assertThrows(DomainException::class.java) { runBlocking { repository.delete("makeup") } }
     }

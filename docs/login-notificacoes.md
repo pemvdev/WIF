@@ -51,9 +51,9 @@ Os testes restauram os dados fictícios; use um emulador de teste. Os testes de 
 
 Referências: [permissão Android](https://developer.android.com/develop/ui/compose/notifications/notification-permission), [canal e publicação](https://developer.android.com/develop/ui/compose/notifications/create-notification), [algoritmos no Android](https://developer.android.com/reference/javax/crypto/SecretKeyFactory), [Bouncy Castle](https://www.bouncycastle.org/download/bouncy-castle-java/), [armazenamento de senhas OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) e [ambiente de envio do FCM](https://firebase.google.com/docs/cloud-messaging/server-environment).
 
-## Resultado e capturas
+## Resultado e capturas da revisão anterior
 
-Builds debug/release, lint debug/release e 33 testes unitários aprovados. Os 14 cenários Android de fluxo passaram no Pixel 9 / Android 17 com páginas de 16 KB; o cenário adicional de solicitação, negação e habilitação da permissão foi executado separadamente, iniciando sem a permissão. Na suíte completa, esse cenário é ignorado quando a permissão já foi concedida pelo preparo dos demais testes. O APK debug também passou no alinhamento de páginas de 16 KB.
+Registro da entrega de login/notificações, anterior à revisão de escopo dos avisos: builds debug/release, lint debug/release e 33 testes unitários aprovados. Os 14 cenários Android de fluxo passaram no Pixel 9 / Android 17 com páginas de 16 KB; o cenário adicional de solicitação, negação e habilitação da permissão foi executado separadamente, iniciando sem a permissão. Na suíte completa, esse cenário é ignorado quando a permissão já foi concedida pelo preparo dos demais testes. O APK debug também passou no alinhamento de páginas de 16 KB.
 
 | Login por conta local | Solicitação nativa de permissão | Alertas na barra do aparelho |
 | --- | --- | --- |

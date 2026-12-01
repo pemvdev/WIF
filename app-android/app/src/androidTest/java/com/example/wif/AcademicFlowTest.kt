@@ -60,10 +60,10 @@ class AcademicFlowTest {
         compose.onNodeWithText("Buscar turma").performTextInput("ADS Teste")
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("ADS Teste"))
         compose.onNode(hasText("ADS Teste") and !hasSetTextAction()).performClick()
+        compose.onNodeWithText("Editar turma").performScrollTo().performClick()
         compose.onNodeWithText("Ativa").performScrollTo().performClick()
         compose.onNodeWithText("Inativa").performClick()
         compose.onNodeWithText("Salvar alterações").performScrollTo().performClick()
-        compose.onNodeWithText("Confirmar inativação").performClick()
         dismissResult()
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Inativa"))
         compose.onNodeWithText("Inativa").assertIsDisplayed()
@@ -76,7 +76,7 @@ class AcademicFlowTest {
         compose.onNodeWithTag("Nome completo *").performScrollTo().performTextInput("Estudante de Teste")
         compose.onNodeWithTag("Prontuário SUAP *").performScrollTo().performTextInput("SL7654321")
         compose.onNodeWithTag("user-password").performScrollTo().performTextInput("SenhaTeste2026")
-        compose.onNodeWithText("ADS 2024").performScrollTo().performClick()
+        compose.onNodeWithText("ADS 2024", substring = true).performScrollTo().performClick()
         compose.onNode(hasText("Cadastrar usuário") and hasClickAction()).performScrollTo().performClick()
         dismissResult()
         compose.onNodeWithText("Nome ou prontuário").performTextInput("SL7654321")
@@ -84,28 +84,26 @@ class AcademicFlowTest {
         compose.onNodeWithText("Estudante de Teste").assertIsDisplayed()
     }
 
-    @Test fun studentConsultsCurrentAndCompleteHistory() {
-        screenshot("login")
+    @Test fun studentHasOnlyReceivedNoticesAndProfile() {
         login("Aluno")
-        screenshot("avisos")
-        compose.onNodeWithText("Histórico").performClick()
-        compose.onNodeWithText("Meu histórico").assertIsDisplayed()
-        screenshot("historico")
-        compose.onNodeWithTag("history-list").performScrollToNode(hasText("Banco de Dados II"))
-        compose.onNodeWithText("Banco de Dados II").assertIsDisplayed()
-        compose.onNodeWithText("Nota 8,5 • Freq. 94%").assertIsDisplayed()
-        compose.onNodeWithTag("history-list").performScrollToNode(hasText("Consultar histórico completo"))
-        compose.onNodeWithText("Consultar histórico completo").performClick()
-        compose.onNodeWithText("Programação Orientada a Objetos").performScrollTo().assertIsDisplayed()
-    }
-    @Test fun studentWithoutHistoryDoesNotReceiveAnotherStudentsGrades() {
-        val container = (compose.activity.application as WifApplication).container
-        runBlocking { container.store.update { data -> data.copy(histories = data.histories.filterNot { it.studentId == "student" }) } }
-        login("Aluno")
-        compose.onNodeWithText("Histórico").performClick()
-        compose.onNodeWithText("Não há histórico disponível para este estudante no seu escopo de acesso.").assertIsDisplayed()
-        compose.onNodeWithText("Banco de Dados II").assertDoesNotExist()
-        compose.onNodeWithText("Programação").assertDoesNotExist()
+        compose.onNodeWithText("Histórico").assertDoesNotExist()
+        compose.onNodeWithText("Turmas").assertDoesNotExist()
+        compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Aula de Banco de Dados transferida"))
+        compose.onNodeWithText("Aula de Banco de Dados transferida").assertIsDisplayed()
+        compose.onNodeWithText("Renovação de auxílio estudantil").assertDoesNotExist()
     }
 
+    @Test fun coordinatorOpensClassRosterAndTeacherNoticeHistory() {
+        login("Coordenador")
+        compose.onNodeWithTag("classes-list").performScrollToNode(hasText("ADS 2024"))
+        compose.onNodeWithText("ADS 2024").performClick()
+        compose.onNodeWithText("Editar turma").assertDoesNotExist()
+        compose.onNodeWithText("Ricardo Almeida").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Mariana Oliveira").performScrollTo().assertIsDisplayed()
+        screenshot("participantes-turma")
+        compose.onNodeWithText("Ver professor").performScrollTo().performClick()
+        compose.onNodeWithText("Frequência por avisos: Sem registros").performScrollTo().assertIsDisplayed()
+        screenshot("historico-docente")
+        compose.onNodeWithText("Aula de Banco de Dados transferida").performScrollTo().assertIsDisplayed()
+    }
 }

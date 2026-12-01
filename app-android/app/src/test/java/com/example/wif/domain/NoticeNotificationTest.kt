@@ -41,7 +41,7 @@ class NoticeNotificationTest {
         assertTrue(store.data.value.notifiedNotices.isEmpty())
         gateway.availability.value = true
         coordinator.reconcile(store.data.value, "student")
-        assertEquals(setOf("class-change", "makeup", "campus"), gateway.posted.toSet())
+        assertEquals(setOf("class-change", "makeup"), gateway.posted.toSet())
     }
 
     @Test fun logoutInactiveStudentAndReadStatusRemoveVisibleNotifications() = runBlocking<Unit> {
@@ -57,6 +57,21 @@ class NoticeNotificationTest {
         coordinator.reconcile(store.data.value, null)
         assertTrue(gateway.allowed.isEmpty())
         coordinator.reconcile(DemoData(users = DemoFixtures.users.map { it.copy(active = false) }), "student")
+        assertTrue(gateway.allowed.isEmpty())
+    }
+    @Test fun editsNotifyAgainAndLegacyLedgerDoesNotReplayTheOriginalVersion() = runBlocking<Unit> {
+        val notice = NoticeFixtures.notices.first()
+        val store = MemoryDemoStore(DemoData(notices = listOf(notice), notifiedNotices = mapOf("student" to setOf("${notice.id}:${notice.publishedAt}"))))
+        val gateway = Gateway()
+        val coordinator = NoticeNotificationCoordinator(store, auth("student"), gateway)
+        coordinator.reconcile(store.data.value, "student")
+        assertTrue(gateway.posted.isEmpty())
+        store.update { it.copy(notices = listOf(notice.copy(version = 2))) }
+        coordinator.reconcile(store.data.value, "student")
+        coordinator.reconcile(store.data.value, "student")
+        assertEquals(listOf(notice.id), gateway.posted)
+        store.update { it.copy(notices = listOf(notice.copy(version = 3, cancelledAt = 1))) }
+        coordinator.reconcile(store.data.value, "student")
         assertTrue(gateway.allowed.isEmpty())
     }
 }

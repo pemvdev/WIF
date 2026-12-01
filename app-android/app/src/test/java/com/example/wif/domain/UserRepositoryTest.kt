@@ -1,6 +1,7 @@
 package com.example.wif.domain
 
 import com.example.wif.data.Pbkdf2PasswordHasher
+
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -31,6 +32,17 @@ class UserRepositoryTest {
         repository.save(student.copy(active = false))
         assertEquals(false, repository.list().first { it.id == student.id }.active)
     }
+    @Test fun studentsHaveOneClassAndTeachersCanSpanCourses() = runBlocking<Unit> {
+        val store = MemoryDemoStore()
+        val auth = LocalAuthRepository(store, Pbkdf2PasswordHasher())
+        auth.loginAs(Role.CAE)
+        val repository = DemoUserRepository(store, auth, Pbkdf2PasswordHasher())
+        assertThrows(DomainException::class.java) { runBlocking { repository.save(DemoFixtures.users.first().copy(classIds = setOf("ads2024", "ads2025"))) } }
+        repository.save(DemoFixtures.users.first { it.id == "teacher" }.copy(classIds = setOf("ads2024", "info2026"), courseIds = setOf("ADS", "INFO")))
+        assertEquals(setOf("ADS", "INFO"), repository.list().first { it.id == "teacher" }.courseIds)
+        assertEquals(1, store.data.value.membershipChanges.size)
+    }
+
     @Test fun caeCreatesCredentialsAndResetsPasswordWithoutPlaintextPersistence() = runBlocking<Unit> {
         val store = MemoryDemoStore()
         val hasher = Pbkdf2PasswordHasher()
@@ -51,5 +63,6 @@ class UserRepositoryTest {
         val json = kotlinx.serialization.json.Json.encodeToString(DemoData.serializer(), store.data.value)
         org.junit.Assert.assertFalse(json.contains("SenhaInicial2026") || json.contains("SenhaAlterada2026"))
     }
+
 
 }

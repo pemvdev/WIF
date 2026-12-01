@@ -32,6 +32,7 @@ class NoticeFlowTest {
 
     @Test fun teacherPublishesAndStudentReadsTheSameNotice() {
         compose.loginAs("Professor")
+        compose.onNodeWithText("Avisos").performClick()
         compose.onNodeWithText("Publicar novo aviso").performScrollTo().performClick()
         compose.onNodeWithTag("Título *").performScrollTo().performTextInput("Reposição no laboratório")
         compose.onNodeWithTag("Mensagem *").performScrollTo().performTextInput("Encontro no laboratório às 19h.")
@@ -60,9 +61,8 @@ class NoticeFlowTest {
     }
     @Test fun editFromDetailKeepsTheSelectedNotice() {
         compose.loginAs("Professor")
-        compose.onNodeWithText("Avisos").performClick()
-        compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Aula de Banco de Dados transferida"))
-        compose.onNodeWithText("Aula de Banco de Dados transferida").performClick()
+        compose.onNodeWithText("Histórico").performClick()
+        compose.onAllNodesWithText("Abrir aviso e versões")[0].performScrollTo().performClick()
         compose.onNodeWithText("Editar comunicado").performScrollTo().performClick()
         compose.onNodeWithTag("Título *").performScrollTo().assertTextContains("Aula de Banco de Dados transferida")
         compose.onNodeWithTag("Mensagem *").performScrollTo().assertTextContains("Olá, turma!", substring = true)

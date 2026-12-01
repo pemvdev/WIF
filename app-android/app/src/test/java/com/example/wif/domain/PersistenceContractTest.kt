@@ -29,4 +29,13 @@ class PersistenceContractTest {
         assertEquals(before.users.filter { it.id != "cae" }, migrated.users.filter { it.id != "cae" })
     }
 
+    @Test fun auditSnapshotsAndFrozenRecipientsSurvivePersistence() {
+        val originalNotice = NoticeFixtures.notices.first().copy(readBy = setOf("student"), readAt = mapOf("student" to 100L))
+        val revised = originalNotice.copy(version = 2, readBy = emptySet(), readAt = emptyMap(), revisions = listOf(NoticeRevision(1, 200, "teacher", "Edição", originalNotice)))
+        val before = DemoData(notices = listOf(revised), membershipChanges = listOf(MembershipChange("student", DemoFixtures.users.first().links(), DemoFixtures.users.first().copy(classIds = setOf("ads2025")).links(), 300, "cae", "Transferência")))
+        val after = json.decodeFromString<DemoData>(json.encodeToString(before))
+        assertEquals(before, after)
+        assertEquals(setOf("student"), after.notices.first().revisions.first().snapshot.readBy)
+        assertEquals(setOf("ads2024"), after.notices.first().recipients!!.first().classIds)
+    }
 }

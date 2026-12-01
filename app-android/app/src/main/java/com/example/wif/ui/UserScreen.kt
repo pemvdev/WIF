@@ -11,31 +11,41 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import br.edu.ifsp.salto.wif.domain.model.UserRole
-import br.edu.ifsp.salto.wif.domain.model.UserStatus
-import br.edu.ifsp.salto.wif.domain.model.WifUser
-import br.edu.ifsp.salto.wif.ui.screens.UserFormScreen
 import br.edu.ifsp.salto.wif.ui.screens.UserManagementScreen
 import com.example.wif.domain.Role
 import com.example.wif.domain.User
 import com.example.wif.domain.courses
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun UserScreen(actor: User, viewModel: AppViewModel) {
     if (actor.role != Role.CAE) { Page { Text("Acesso restrito à CAE.") }; return }
     val data by viewModel.data.collectAsStateWithLifecycle()
     var editingId by rememberSaveable(actor.id) { mutableStateOf<String?>(null) }
-    var pending by remember { mutableStateOf<Pair<WifUser, String?>?>(null) }
+    var showLinks by rememberSaveable { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<Pair<User, String?>?>(null) }
     val editing = data.users.firstOrNull { it.id == editingId }
-    fun save(value: WifUser, password: String?) {
-        viewModel.execute("Usuário salvo.") {
-            val role = when (value.role) { UserRole.ALUNO -> Role.STUDENT; UserRole.PROFESSOR -> Role.TEACHER; UserRole.COORDENADOR -> Role.COORDINATOR; UserRole.CAE -> Role.CAE }
-            val courseId = if (role == Role.CAE) "" else courses.entries.firstOrNull { it.value == value.course }?.key.orEmpty()
-            viewModel.container.users.save(User(value.id, value.name, value.prontuario, role, courseId, value.classIds, value.status == UserStatus.ATIVO), password)
-            editingId = null
-        }
-    }
-    BackHandler(editingId != null) { editingId = null }
-    if (editingId == null) UserManagementScreen(actor.withClassInfo(data.classes), data.users.map { it.withClassInfo(data.classes) }, { editingId = "new" }, { editingId = it.id }) else UserFormScreen(editing?.withClassInfo(data.classes), data.classes.map { it.toPresentation(data.users) }, courses.values.toList(), { editingId = null }, { value, password -> if (editing?.active == true && value.status == UserStatus.INATIVO) pending = value to password else save(value, password) })
-    if (pending != null) AlertDialog(onDismissRequest = { pending = null }, title = { Text("Inativar usuário?") }, text = { Text("O usuário perderá o acesso. Os vínculos e registros serão preservados.") }, confirmButton = { TextButton(onClick = { val value = pending!!; pending = null; save(value.first, value.second) }) { Text("Confirmar inativação") } }, dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancelar") } })
+    fun save(value: User, password: String?) { viewModel.execute("Usuário salvo.") { viewModel.container.users.save(value, password); editingId = null } }
+    BackHandler(editingId != null || showLinks) { if (showLinks) showLinks = false else editingId = null }
+    if (showLinks && editing != null) Page {
+        TextButton(onClick = { showLinks = false }) { Text("Voltar") }
+        Heading("Histórico de vínculos", editing.name)
+        val changes = data.membershipChanges.filter { it.userId == editing.id }.sortedByDescending { it.changedAt }
+        if (changes.isEmpty()) Text("Nenhuma alteração de vínculo registrada.")
+        changes.forEach { change -> RecordCard {
+            Text(SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(change.changedAt)))
+            Text(change.reason)
+            fun labels(ids: Set<String>) = ids.map { id -> data.classes.firstOrNull { it.id == id }?.name ?: id }.joinToString().ifBlank { "Sem turma" }
+            Text("Antes: ${change.before?.let { labels(it.classIds) } ?: "Sem cadastro"}")
+            Text("Depois: ${labels(change.after.classIds)} • ${if (change.after.active) "Ativo" else "Inativo"}")
+            Text("Cursos: ${change.after.courseIds.mapNotNull { courses[it] }.joinToString()}")
+            Text("Responsável: ${data.users.firstOrNull { it.id == change.actorId }?.name ?: change.actorId}")
+        } }
+    } else if (editingId != null) androidx.compose.foundation.layout.Column {
+        if (editing != null) TextButton(onClick = { showLinks = true }) { Text("Histórico de vínculos") }
+        UserEditor(editing, data.classes, { editingId = null }, passwordEnabled = true) { value, password -> if (editing?.active == true && !value.active) pending = value to password else save(value, password) }
+    } else UserManagementScreen(actor.withClassInfo(data.classes), data.users.map { it.withClassInfo(data.classes) }, { editingId = "new" }, { editingId = it.id })
+    if (pending != null) AlertDialog(onDismissRequest = { pending = null }, title = { Text("Inativar usuário?") }, text = { Text("O acesso será bloqueado e os vínculos anteriores serão preservados.") }, confirmButton = { TextButton(onClick = { val value = pending!!; pending = null; save(value.first, value.second) }) { Text("Confirmar inativação") } }, dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancelar") } })
 }
