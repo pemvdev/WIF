@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,8 +33,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -150,7 +151,7 @@ fun PublishNoticeScreen( currentUser: WifUser, turmas: List<Turma>, editingNotic
     Column( modifier = Modifier.fillMaxSize().background(WifColors.Background) ) {
         WifTopBar( subtitleTag = if (editingNotice == null) "NOVO COMUNICADO" else "EDITAR COMUNICADO", title = if (editingNotice == null) "Publicar aviso" else "Editar aviso", showBack = true, onBackClick = onBack, showBell = false )
 
-        Column( modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp) ) {
+        Column( modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp) ) {
             Column {
                 Text( text = "Informe sua comunidade", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
                 Text( text = "O aviso ficará disponível nesta demonstração local.", fontSize = 13.sp, color = WifColors.TextSecondary )
@@ -235,7 +236,7 @@ fun PublishNoticeScreen( currentUser: WifUser, turmas: List<Turma>, editingNotic
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = WifColors.DangerText,
-                            modifier = Modifier.clickable {
+                            modifier = Modifier.heightIn(min = 48.dp).clickable {
                                 attachmentName = null
                                 attachmentUri = null
                                 attachmentSizeBytes = null
@@ -282,7 +283,7 @@ fun PublishNoticeScreen( currentUser: WifUser, turmas: List<Turma>, editingNotic
                 onClick = { submit(NoticeStatus.PUBLICADO) },
                 colors = ButtonDefaults.buttonColors( containerColor = WifColors.IfspGreen, contentColor = Color.White ),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(50.dp)
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
             ) {
                 Text( text = "Publicar aviso", fontSize = 15.sp, fontWeight = FontWeight.SemiBold )
             }
@@ -292,7 +293,7 @@ fun PublishNoticeScreen( currentUser: WifUser, turmas: List<Turma>, editingNotic
                 onClick = { submit(NoticeStatus.RASCUNHO) },
                 border = BorderStroke(1.dp, WifColors.CardBorder),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(48.dp)
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
             ) {
                 Text( text = "Salvar como rascunho", color = WifColors.TextPrimary, fontWeight = FontWeight.SemiBold )
             }

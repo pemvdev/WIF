@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,7 +42,7 @@ fun UserFormScreen(editingUser: WifUser?, turmas: List<Turma>, courses: List<Str
     val role = UserRole.valueOf(roleName)
     Column(Modifier.fillMaxSize()) {
         WifTopBar(subtitleTag = "EQUIPE CAE • CONTROLE DE ACESSO", title = if (editingUser == null) "Cadastrar usuário" else "Editar usuário", showBack = true, onBackClick = onBack, showBell = false)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             LabeledTextField("Nome completo *", name, { name = it.take(100) }, "Ex.: Mariana Oliveira")
             LabeledTextField("Prontuário SUAP *", registration, { registration = it.take(12) }, "Ex.: SL3012456")
             WifDropdownField("Perfil de acesso *", role.displayName, UserRole.entries.map { it.name to it.displayName }, { roleName = it; classIds = emptyList() })
@@ -61,7 +62,7 @@ fun UserFormScreen(editingUser: WifUser?, turmas: List<Turma>, courses: List<Str
             Button(onClick = {
                 val selected = if (role in listOf(UserRole.ALUNO, UserRole.PROFESSOR)) classIds.toSet() else emptySet()
                 onSaveUser(WifUser(id = editingUser?.id ?: "", name = name, prontuario = registration, email = "", role = role, course = if (role == UserRole.CAE) "" else course, classIds = selected, turmaId = selected.firstOrNull(), status = if (active) UserStatus.ATIVO else UserStatus.INATIVO))
-            }, modifier = Modifier.fillMaxWidth()) { Text(if (editingUser == null) "Cadastrar usuário" else "Salvar alterações") }
+            }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (editingUser == null) "Cadastrar usuário" else "Salvar alterações") }
             TextButton(onClick = onBack) { Text("Cancelar") }
         }
     }

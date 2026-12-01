@@ -3,18 +3,17 @@ package br.edu.ifsp.salto.wif.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -35,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -45,6 +43,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.edu.ifsp.salto.wif.domain.java.SuapCredentialsValidator
+import br.edu.ifsp.salto.wif.ui.components.IfspMiniLogo
 import br.edu.ifsp.salto.wif.ui.components.LgpdNoticeBanner
 import br.edu.ifsp.salto.wif.ui.components.WifIcons
 import br.edu.ifsp.salto.wif.ui.theme.WifColors
@@ -64,21 +63,21 @@ fun LoginScreen(
 
     val scrollState = rememberScrollState()
 
-    Column( modifier = Modifier.fillMaxSize().background(WifColors.IfspGreen).verticalScroll(scrollState) ) {
+    Column( modifier = Modifier.fillMaxSize().background(WifColors.IfspGreenDark).verticalScroll(scrollState) ) {
         // Cabeçalho institucional IFSP Campus Salto
         Column( modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp) ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IfspWhiteBrandGrid()
+                IfspMiniLogo(Modifier.size(60.dp))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text( text = "IFSP", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, letterSpacing = 1.sp )
-                    Text( text = "CAMPUS SALTO", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.85f), letterSpacing = 1.5.sp )
+                    Text( text = "WarnIF", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, letterSpacing = 1.sp )
+                    Text( text = "IFSP • CAMPUS SALTO", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.85f), letterSpacing = 1.5.sp )
                 }
             }
 
             Spacer(modifier = Modifier.height(22.dp))
 
-            Text( text = "Seu campus.\nMais conectado.", fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White )
+            Text( text = "Sua rotina acadêmica,\nmais simples.", fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White )
             Spacer(modifier = Modifier.height(8.dp))
             Text( text = "Avisos, turmas e sua vida acadêmica em um só lugar.", fontSize = 14.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.9f) )
         }
@@ -88,7 +87,11 @@ fun LoginScreen(
             Column( modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp) ) {
                 Text( text = "Acesse sua conta", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text( text = "Use suas credenciais institucionais.", fontSize = 14.sp, color = WifColors.TextSecondary )
+                Text( text = "Escolha como deseja conhecer o WarnIF.", fontSize = 14.sp, color = WifColors.TextSecondary )
+                Spacer(Modifier.height(16.dp))
+                demoContent()
+                Spacer(Modifier.height(12.dp))
+                LgpdNoticeBanner(text = "Acesso institucional em preparação. Não utilize sua senha real; explore os perfis de demonstração.", isWarning = true)
 
                 Spacer(modifier = Modifier.height(22.dp))
 
@@ -120,7 +123,7 @@ fun LoginScreen(
                         localValidationError = null
                         onClearError()
                     },
-                    placeholder = { Text("Digite sua senha SUAP", color = WifColors.TextMuted) },
+                    placeholder = { Text("Senha de exemplo", color = WifColors.TextMuted) },
                     singleLine = true,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
@@ -140,7 +143,7 @@ fun LoginScreen(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = WifColors.IfspGreen,
-                        modifier = Modifier.clickable { showForgotDialog = true }
+                        modifier = Modifier.heightIn(min = 48.dp).clickable { showForgotDialog = true }.padding(vertical = 14.dp)
                     )
                 }
 
@@ -170,15 +173,14 @@ fun LoginScreen(
                     },
                     colors = ButtonDefaults.buttonColors( containerColor = WifColors.IfspGreen, contentColor = Color.White ),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                 ) {
                     Text( text = "Entrar com conta institucional", fontSize = 15.sp, fontWeight = FontWeight.SemiBold )
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                LgpdNoticeBanner( text = "Integração SUAP pendente. Não informe credenciais reais nesta demonstração." )
-                demoContent()
+                Text("Dados fictícios armazenados somente neste dispositivo.", fontSize = 12.sp, color = WifColors.TextSecondary)
             }
         }
     }
@@ -197,30 +199,4 @@ fun LoginScreen(
             }
         )
     }
-}
-
-@Composable
-private fun IfspWhiteBrandGrid() {
-    Column( modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f)).padding(6.dp), verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.CenterHorizontally ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Box( modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFEF4444)) )
-            WhiteGridCell()
-            WhiteGridCell()
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            WhiteGridCell()
-            WhiteGridCell()
-            Spacer(modifier = Modifier.size(8.dp))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            WhiteGridCell()
-            WhiteGridCell()
-            WhiteGridCell()
-        }
-    }
-}
-
-@Composable
-private fun WhiteGridCell() {
-    Box( modifier = Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(Color.White) )
 }

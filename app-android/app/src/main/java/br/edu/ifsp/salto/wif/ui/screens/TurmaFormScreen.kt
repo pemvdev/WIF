@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,7 +34,7 @@ fun TurmaFormScreen(editingTurma: Turma?, allowedCourses: List<String>, onBack: 
     var active by rememberSaveable(editingTurma?.id) { mutableStateOf(editingTurma?.status != TurmaStatus.INATIVA) }
     Column(Modifier.fillMaxSize()) {
         WifTopBar(subtitleTag = "GESTÃO ACADÊMICA", title = if (editingTurma == null) "Nova turma" else "Editar turma", showBack = true, onBackClick = onBack, showBell = false)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             LabeledTextField("Nome da turma *", name, { name = it.take(80) }, "Ex.: ADS 2024")
             if (editingTurma == null && allowedCourses.size > 1) WifDropdownField("Curso *", course, allowedCourses.map { it to it }, { course = it }) else Text("Curso: $course")
             WifDropdownField("Semestre *", semester, (1..12).map { "${it}º semestre" to "${it}º semestre" }, { semester = it })
@@ -41,7 +42,7 @@ fun TurmaFormScreen(editingTurma: Turma?, allowedCourses: List<String>, onBack: 
             LabeledTextField("Ano de ingresso *", year, { year = it.filter(Char::isDigit).take(4) }, "Ex.: 2026")
             WifDropdownField("Situação *", if (active) "Ativa" else "Inativa", listOf(true to "Ativa", false to "Inativa"), { active = it })
             Text("${editingTurma?.studentCount ?: 0} estudantes vinculados. Os vínculos acadêmicos são preservados.")
-            Button(onClick = { onSaveTurma(Turma(editingTurma?.id ?: "", name, course, semester, shift, year.toIntOrNull() ?: 0, if (active) TurmaStatus.ATIVA else TurmaStatus.INATIVA, editingTurma?.studentCount ?: 0)) }, modifier = Modifier.fillMaxWidth()) { Text("Salvar alterações") }
+            Button(onClick = { onSaveTurma(Turma(editingTurma?.id ?: "", name, course, semester, shift, year.toIntOrNull() ?: 0, if (active) TurmaStatus.ATIVA else TurmaStatus.INATIVA, editingTurma?.studentCount ?: 0)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Salvar alterações") }
             TextButton(onClick = onBack) { Text("Cancelar") }
         }
     }

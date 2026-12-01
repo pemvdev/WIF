@@ -3,6 +3,9 @@ package com.example.wif.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,14 +21,15 @@ import com.example.wif.domain.Role
 import com.example.wif.domain.User
 import com.example.wif.domain.canReadNotice
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoticeHub(user: User, viewModel: AppViewModel) {
     var published by rememberSaveable(user.id) { mutableStateOf(false) }
     var editingId by rememberSaveable(user.id) { mutableStateOf<String?>(null) }
     Column {
-        if (user.role != Role.STUDENT) Row {
-            TextButton(onClick = { published = false }) { Text(if (!published) "• Recebidos" else "Recebidos") }
-            TextButton(onClick = { editingId = null; published = true }) { Text(if (published) "• Meus avisos" else "Meus avisos") }
+        if (user.role != Role.STUDENT) PrimaryTabRow(selectedTabIndex = if (published) 1 else 0) {
+            Tab(selected = !published, onClick = { published = false }, text = { Text("Recebidos") })
+            Tab(selected = published, onClick = { editingId = null; published = true }, text = { Text("Meus avisos") })
         }
         Column(Modifier.weight(1f)) { if (published) PublishScreen(user, viewModel, editingId) else NoticeScreen(user, viewModel, onPublish = { id -> editingId = id; published = true }) }
     }

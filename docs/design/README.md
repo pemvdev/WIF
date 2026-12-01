@@ -1,0 +1,59 @@
+# Refinamento visual e de experiência do WarnIF
+
+Esta revisão mantém os casos de uso da aplicação e organiza a interface em torno da identidade do IFSP e das tarefas de cada perfil. A implementação parte da branch completa `feat/consultar-historico-academico`; as PRs anteriores permanecem com seus autores e responsáveis.
+
+## Alterações e motivos
+
+| Área / arquivos | Alteração | Motivo |
+| --- | --- | --- |
+| `ui/theme/Theme.kt` | Verde principal com contraste para texto branco, verde escuro no acesso, fundo neutro, textos secundários mais escuros, tipografia com maior entrelinha e formas compartilhadas. | Dar unidade à aplicação e melhorar a leitura de textos e ações. |
+| `ui/components/WifComponents.kt` | Cabeçalho com marca, campus, contexto e título; logo original; cartões de indicadores maiores; busca com botão de limpar; filtros com estado semântico selecionado; controles de retorno e sino com 48 dp; seletor com mínimo de 56 dp. | Separar identidade, localização e ação, reduzir toques imprecisos e comunicar o estado dos filtros aos serviços de acessibilidade. |
+| `res/drawable-nodpi` e recursos do launcher | PNG anexado preservado em `ifsp_logo.png`; cópia quadrada transparente apenas para manter proporções no ícone adaptativo; exports por densidade e ícones normal, redondo e temático. | Substituir os desenhos aproximados e o ícone Android padrão pela marca fornecida, sem reinterpretar suas cores ou geometria. |
+| `ui/screens/LoginScreen.kt` e `com/example/wif/ui/WifApp.kt` | Acesso à demonstração antes das credenciais, explicação das limitações antes dos campos e cartões por perfil com descrição das permissões. | Facilitar o primeiro acesso e evitar que a demonstração seja confundida com autenticação SUAP real. |
+| `com/example/wif/ui/WifApp.kt` | Conteúdo centralizado com largura máxima de 840 dp, ajuste ao teclado, faixa de demonstração e navegação inferior sem reaplicar o espaço das barras de sistema. | Conter linhas excessivamente largas e aproveitar melhor a área útil em celulares e telas maiores. |
+| `com/example/wif/ui/NoticeScreen.kt` | Abas Material para Recebidos e Meus avisos. | Substituir marcadores textuais por seleção visual e semântica própria de abas. |
+| `ui/screens/NoticesFeedScreen.kt` | Novo filtro Não lidos, sino abre esse filtro e limpa a busca, marcador textual Novo, filtros que quebram linha, busca/filtro restauráveis na recriação da Activity, espaço inferior para o botão flutuante e remoção de insets duplicados. | Destacar pendências, preservar o contexto e evitar sobreposição de ações com cartões. |
+| `ui/screens/TurmasListScreen.kt` e `UserManagementScreen.kt` | Busca/filtro restauráveis, estados sem resultado com recuperação, cartões e indicadores padronizados, filtros flexíveis e remoção do semestre fixo no resumo de turmas. | Explicar listas vazias e oferecer um caminho claro para voltar aos dados. |
+| `ui/screens/FormFields.kt`, `TurmaFormScreen.kt`, `UserFormScreen.kt` e `PublishNoticeScreen.kt` | Campos com descrição acessível, indicação de próxima ação no teclado, contador na mensagem, ações com altura mínima flexível, espaçamento consistente e área maior para remover o anexo. | Orientar o preenchimento e manter botões legíveis quando textos ocupam mais de uma linha. Os limites existentes continuam vigentes. |
+| `ui/screens/ProfessorHomeScreen.kt` | Painel, indicadores e cartões padronizados; etiquetas podem quebrar linha; editar e ver todos têm áreas de toque maiores. | Tornar publicação, leitura e manutenção dos comunicados mais claras. |
+| `ui/screens/NoticeDetailScreen.kt` | Hierarquia e espaçamento do comunicado, metadados e ações revisados; ações com altura mínima flexível; sino sem ação removido. | Priorizar o conteúdo e a confirmação de leitura. |
+| `ui/screens/AcademicHistoryScreen.kt` e `com/example/wif/ui/HistoryScreen.kt` | Indicadores e disciplinas padronizados, identificação do estudante com margem, seletor de período maior e espaçamento entre notas e situação. | Facilitar a leitura do histórico sem misturar dados de estudantes. |
+| `ui/screens/ProfileScreen.kt` | Turmas do perfil carregadas do mesmo estado usado pelas demais telas, e-mail explicitamente fictício, identificação com quebras naturais, etiquetas flexíveis e explicação de conexões e privacidade no lugar do interruptor local de push. | Evitar sugerir que existe uma preferência persistida ou um serviço de notificações configurado. |
+| Telas de gestão, histórico e detalhe | Sinos sem ação foram removidos; textos auxiliares passam a ter pelo menos 12 sp nas telas da referência. | Eliminar controles inativos e melhorar a legibilidade. |
+
+## Contratos e escopo
+
+Não há mudanças em repositórios, container de dependências, autenticação, regras de autorização ou formato dos dados persistidos. Os callbacks dos formulários e os limites de entrada continuam os mesmos. Os composables compartilhados continuam sendo consumidos pelas telas existentes; o sino fica oculto por padrão e só aparece onde há callback de navegação ou filtragem.
+
+O filtro de não lidos é aplicado à lista já autorizada pelo domínio. O registro de leitura continua usando `NoticeReader`; nenhum estudante recebe acesso a rascunhos, outras turmas ou históricos fora do seu escopo. SUAP, push e sincronização web continuam pendentes; todos os dados são fictícios e locais. A variante release continua sem entrada nos perfis demonstrativos.
+
+A imagem `ifsp_logo.png` é uma cópia binariamente idêntica ao anexo. Os exports do launcher apenas redimensionam e acrescentam margem, mantendo a proporção; não usam geração de imagem. Não foram adicionadas bibliotecas.
+
+## Verificação
+
+Execute na pasta `app-android`:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug :app:lintRelease
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+Use um emulador de demonstração: os testes instrumentados restauram os dados fictícios antes dos cenários. Além dos testes anteriores, `DesignExperienceTest` verifica o filtro de não lidos após confirmar a leitura, a restauração de busca/filtro ao recriar a Activity e a recuperação de buscas vazias. As capturas abaixo documentam a inspeção visual; não são testes de comparação de pixels nem uma certificação completa de acessibilidade.
+
+## Capturas da aplicação
+
+As imagens são capturadas no emulador a partir desta implementação. A navegação continua disponível conforme o perfil autenticado.
+
+| Acesso | Perfis | Mural |
+| --- | --- | --- |
+| ![Acesso](login-refinado.webp) | ![Perfis](perfis-refinados.webp) | ![Mural](mural-refinado.webp) |
+
+| Usuários | Turmas | Histórico |
+| --- | --- | --- |
+| ![Usuários](usuarios.webp) | ![Turmas](turmas.webp) | ![Histórico](historico.webp) |
+
+| Comunicado | Perfil | Busca sem resultado |
+| --- | --- | --- |
+| ![Comunicado](aviso-refinado.webp) | ![Perfil](perfil-refinado.webp) | ![Busca sem resultado](busca-vazia.webp) |
+
+Resultado: builds debug/release, lint debug/release, 26 testes unitários e 12 testes Android aprovados no Pixel 9 / Android 17 com páginas de 16 KB. Os dois cenários de experiência também passaram com fonte do sistema em 130%; a escala original foi restaurada após a verificação. O APK debug passou no `zipalign -c -P 16`. A logo original foi comparada por SHA-256 com o anexo e é idêntica.
