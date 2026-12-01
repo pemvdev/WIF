@@ -25,6 +25,7 @@ Permissões combinam o diagrama com o Documento de Visão e o TAP, conforme alin
 
 ## Entregas
 
+- #6 Cadastrar Aviso: publicação, edição de avisos próprios, rascunhos, categoria, destinatários por escopo e anexo PDF validado de até 10 MB. A opção de notificar é simulada; não há envio remoto. Republicar um aviso reinicia a contagem de leitura.
 - #5 Manter Usuários: cadastro, edição, busca, perfis, vínculos e inativação restritos à CAE; proteção contra duplicidade e bloqueio da própria conta administrativa.
 - #4 Manter Turma: busca, cadastro, edição e inativação; CAE por campus, coordenador por curso e professor com consulta das turmas vinculadas.
 - #3 Login: acesso demonstrativo, sessão, perfis, encerramento e bloqueio explícito de integração não configurada.
