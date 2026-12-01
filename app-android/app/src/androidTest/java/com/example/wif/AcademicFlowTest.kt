@@ -65,6 +65,7 @@ class AcademicFlowTest {
         compose.onNodeWithText("Inativa").performClick()
         compose.onNodeWithText("Salvar alterações").performScrollTo().performClick()
         dismissResult()
+        compose.onNodeWithText("Voltar").performClick()
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Inativa"))
         compose.onNodeWithText("Inativa").assertIsDisplayed()
     }

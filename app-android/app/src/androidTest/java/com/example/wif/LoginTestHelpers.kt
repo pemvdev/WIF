@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -18,6 +19,9 @@ fun ComposeContentTestRule.loginAs(profile: String) {
     val registration = when (profile) { "Aluno" -> "SL3012456"; "Professor" -> "SL1023871"; "Coordenador" -> "SL1021456"; "Equipe CAE" -> "SL1000100"; else -> error("Perfil de teste inválido") }
     onNodeWithTag("login-registration").performScrollTo().performTextInput(registration)
     onNodeWithTag("login-password").performScrollTo().performTextInput("ifsp2026")
+    onNodeWithTag("login-password").performImeAction()
+    androidx.test.espresso.Espresso.closeSoftKeyboard()
+    waitForIdle()
     onNodeWithText("Entrar").performScrollTo().performClick()
     waitUntil(30000) { onAllNodesWithText("Sair").fetchSemanticsNodes().isNotEmpty() }
 }
