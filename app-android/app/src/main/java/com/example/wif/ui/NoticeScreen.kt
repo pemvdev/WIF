@@ -20,15 +20,7 @@ import com.example.wif.domain.canReadNotice
 
 @Composable
 fun NoticeHub(user: User, viewModel: AppViewModel) {
-    var published by rememberSaveable(user.id) { mutableStateOf(false) }
-    var editingId by rememberSaveable(user.id) { mutableStateOf<String?>(null) }
-    Column {
-        if (user.role != Role.STUDENT) Row {
-            TextButton(onClick = { published = false }) { Text(if (!published) "• Recebidos" else "Recebidos") }
-            TextButton(onClick = { editingId = null; published = true }) { Text(if (published) "• Meus avisos" else "Meus avisos") }
-        }
-        Column(Modifier.weight(1f)) { if (published) PublishScreen(user, viewModel, editingId) else NoticeScreen(user, viewModel, onPublish = { id -> editingId = id; published = true }) }
-    }
+    if (user.role == Role.TEACHER) PublishScreen(user, viewModel) else NoticeScreen(user, viewModel)
 }
 
 @Composable
