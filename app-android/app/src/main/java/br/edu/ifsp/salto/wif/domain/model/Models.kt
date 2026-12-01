@@ -1,7 +1,7 @@
 package br.edu.ifsp.salto.wif.domain.model
 
 enum class UserRole( val displayName: String, val headerTag: String, val description: String ) {
-    ALUNO( displayName = "Aluno", headerTag = "ALUNO", description = "Consultar avisos e histórico acadêmico" ),
+    ALUNO( displayName = "Aluno", headerTag = "ALUNO", description = "Consultar avisos dos seus professores" ),
     PROFESSOR( displayName = "Professor", headerTag = "PROFESSOR", description = "Acompanhar turmas e publicar avisos" ),
     COORDENADOR( displayName = "Coordenador", headerTag = "COORDENADOR", description = "Gerenciar turmas e avisos do curso" ),
     CAE( displayName = "Equipe CAE", headerTag = "EQUIPE CAE", description = "Gerenciar usuários e comunicados" );

@@ -63,27 +63,29 @@ private fun LoginScreen(viewModel: AppViewModel) {
 @Composable
 fun HomeScreen(user: User, viewModel: AppViewModel) {
     val tabs = when (user.role) {
-        Role.STUDENT -> listOf("Avisos", "Histórico", "Perfil")
+        Role.STUDENT -> listOf("Avisos", "Perfil")
         Role.CAE -> listOf("Usuários", "Turmas", "Avisos", "Histórico", "Perfil")
-        Role.TEACHER -> listOf("Início", "Avisos", "Turmas", "Histórico", "Perfil")
+        Role.TEACHER -> listOf("Turmas", "Avisos", "Histórico", "Perfil")
         else -> listOf("Turmas", "Avisos", "Histórico", "Perfil")
     }
     var tab by rememberSaveable(user.id) { mutableStateOf(tabs.first()) }
+    var inspectTeacher by rememberSaveable(user.id) { mutableStateOf<String?>(null) }
+    var inspectClass by rememberSaveable(user.id) { mutableStateOf<String?>(null) }
     Column {
         Column(Modifier.weight(1f)) {
             when (tab) {
-                "Turmas" -> ClassScreen(user, viewModel)
+                "Turmas" -> ClassScreen(user, viewModel) { teacher, schoolClass -> inspectTeacher = teacher; inspectClass = schoolClass; tab = "Histórico" }
                 "Perfil" -> ProfileScreen(user, viewModel)
                 "Usuários" -> UserScreen(user, viewModel)
                 "Início" -> ProfessorDashboard(user, viewModel, onSeeAll = { tab = "Avisos" })
-                "Avisos" -> NoticeHub(user, viewModel)
-                "Histórico" -> HistoryScreen(user, viewModel)
+                "Avisos" -> if (user.role in listOf(Role.CAE, Role.COORDINATOR)) HistoryScreen(user, viewModel) else NoticeHub(user, viewModel)
+                "Histórico" -> HistoryScreen(user, viewModel, inspectTeacher, inspectClass)
                 else -> ProfileScreen(user, viewModel)
             }
         }
         androidx.compose.material3.NavigationBar(containerColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.Surface) {
             tabs.forEach { item ->
-                NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { IconForTab(item) }, label = { Text(item, style = MaterialTheme.typography.labelSmall) }, colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreenSoft, selectedIconColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen, selectedTextColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen))
+                NavigationBarItem(selected = tab == item, onClick = { tab = item; inspectTeacher = null; inspectClass = null }, icon = { IconForTab(item) }, label = { Text(item, style = MaterialTheme.typography.labelSmall) }, colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreenSoft, selectedIconColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen, selectedTextColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen))
             }
         }
     }

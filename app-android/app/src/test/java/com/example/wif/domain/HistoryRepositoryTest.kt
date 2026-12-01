@@ -7,34 +7,41 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class HistoryRepositoryTest {
-    @Test fun studentReadsOnlyOwnHistory() = runBlocking<Unit> {
+    private fun event(id: String, type: NoticeEvent, date: String = "2026-12-01") = NoticeFixtures.notices.first().copy(id = id, event = type, eventDateLabel = date, eventTimeLabel = "19:00")
+
+    @Test fun onlyDeclaredEventsCountAndMakeupDoesNotIncreaseTheBase() {
+        val absence = event("absence", NoticeEvent.ABSENCE)
+        val presence = event("presence", NoticeEvent.PRESENCE, "2026-12-02")
+        val makeup = event("makeup-new", NoticeEvent.MAKEUP, "2026-12-03").copy(replacesNoticeId = "absence")
+        assertNull(attendanceFromNotices(NoticeFixtures.notices).percentage)
+        assertEquals(50.0, attendanceFromNotices(listOf(absence, presence)).percentage!!, 0.01)
+        assertEquals(100.0, attendanceFromNotices(listOf(absence, presence, makeup, makeup)).percentage!!, 0.01)
+        assertEquals(1, attendanceFromNotices(listOf(absence, presence, makeup)).compensated)
+        assertEquals(0, attendanceFromNotices(listOf(absence.copy(cancelledAt = 1), makeup)).absences)
+    }
+
+    @Test fun coordinatorCannotInspectAnotherCourseOfTheSameProfessor() = runBlocking<Unit> {
+        val data = DemoData(notices = listOf(event("ads", NoticeEvent.ABSENCE), event("info", NoticeEvent.PRESENCE).copy(targetClassId = "info2026", targetClassIds = setOf("info2026"))))
+        val store = MemoryDemoStore(data)
+        val auth = DemoAuthRepository(store, true)
+        auth.enterDemo(Role.COORDINATOR)
+        val repository = DemoHistoryRepository(store, auth)
+        assertEquals(listOf("ads"), repository.find("teacher").notices.map { it.id })
+        assertThrows(DomainException::class.java) { runBlocking { repository.find("teacher", "info2026") } }
+        auth.enterDemo(Role.CAE)
+        assertEquals(2, repository.find("teacher").notices.size)
+        assertThrows(DomainException::class.java) { runBlocking { repository.find("teacher", from = "2026-12-30", to = "2026-12-01") } }
+    }
+
+    @Test fun studentHasNoTeacherHistoryAndTeacherSeesOnlyOwnRecords() = runBlocking<Unit> {
         val store = MemoryDemoStore()
         val auth = DemoAuthRepository(store, true)
-        auth.enterDemo(Role.STUDENT)
         val repository = DemoHistoryRepository(store, auth)
-        assertEquals(listOf("student"), repository.students().map { it.id })
-        assertEquals("student", repository.find("student")?.studentId)
-        assertThrows(DomainException::class.java) { runBlocking { repository.find("ads-student") } }
-    }
-    @Test fun facultyScopesAndCaeCampusAccessAreEnforced() = runBlocking<Unit> {
-        val auth = DemoAuthRepository(MemoryDemoStore(), true)
-        val repository = DemoHistoryRepository(MemoryDemoStore(), auth)
-        listOf(Role.TEACHER, Role.COORDINATOR).forEach { role ->
-            auth.enterDemo(role)
-            assertEquals(setOf("student", "ads-student"), repository.students().map { it.id }.toSet())
-            assertThrows(DomainException::class.java) { runBlocking { repository.find("other-student") } }
-        }
-        auth.enterDemo(Role.CAE)
-        assertEquals(3, repository.students().size)
-        assertEquals("INFO", repository.find("other-student")?.courseId)
-    }
-    @Test fun missingHistoryReturnsEmptyAndLogoutDeniesAccess() = runBlocking<Unit> {
-        val store = MemoryDemoStore(DemoData(histories = emptyList()))
-        val auth = DemoAuthRepository(store, true)
         auth.enterDemo(Role.STUDENT)
-        val repository = DemoHistoryRepository(store, auth)
-        assertNull(repository.find("student"))
-        auth.signOut()
-        assertThrows(DomainException::class.java) { runBlocking { repository.find("student") } }
+        assertThrows(DomainException::class.java) { runBlocking { repository.teachers() } }
+        assertThrows(DomainException::class.java) { runBlocking { repository.find("teacher") } }
+        auth.enterDemo(Role.TEACHER)
+        assertEquals(listOf("teacher"), repository.teachers().map { it.id })
+        assertThrows(DomainException::class.java) { runBlocking { repository.find("cae") } }
     }
 }

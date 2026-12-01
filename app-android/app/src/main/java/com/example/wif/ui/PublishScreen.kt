@@ -31,9 +31,7 @@ fun ProfessorDashboard(user: User, viewModel: AppViewModel, onSeeAll: (() -> Uni
     BackHandler(editingId != null) { editingId = null }
     fun save(value: PresentationNotice) {
         viewModel.execute(if (value.status == NoticeStatus.RASCUNHO) "Rascunho salvo." else "Aviso publicado localmente. Notificações remotas não são enviadas.") {
-            viewModel.container.auth.requireUser()
-            val attachment = value.attachmentUri?.let { uri -> if (uri == editing?.attachment?.id) editing.attachment else viewModel.container.pdfStorage.importPdf(uri) }
-            viewModel.container.notices.save(NoticeInput(id = value.id, category = value.category.toDomain(), targetClassId = value.targetTurmaId, title = value.title, message = value.message, attachment = attachment, notifyRecipients = value.notifyRecipients, publish = value.status == NoticeStatus.PUBLICADO, targetClassIds = value.targetTurmaIds, event = com.example.wif.domain.NoticeEvent.valueOf(value.event), replacesNoticeId = value.replacesNoticeId, eventDateLabel = value.eventDateLabel, eventTimeLabel = value.eventTimeLabel))
+            viewModel.container.saveNoticeForm(value)
             editingId = null
         }
     }

@@ -42,7 +42,7 @@ fun ClassScreen(user: User, viewModel: AppViewModel, onTeacherSelected: ((String
         TextButton(onClick = { if (memberId != null) memberId = null else selectedId = null }) { Text("Voltar") }
         Heading(schoolClass.name, "${courses[schoolClass.courseId]} • ${schoolClass.state.label}")
         val members = data.users.filter { schoolClass.id in it.classIds }
-        val member = members.firstOrNull { it.id == memberId }
+        val member = data.users.firstOrNull { it.id == memberId }
         if (member != null) RecordCard { Heading(member.name, member.role.label); Text(member.registration); Text(member.courseIds.mapNotNull { courses[it] }.joinToString(" • ")) } else {
             if (user.role == Role.CAE && schoolClass.state != ClassState.COMPLETED) Button(onClick = { editingId = schoolClass.id }) { Text("Editar turma") }
             Heading("Professores")
@@ -57,7 +57,7 @@ fun ClassScreen(user: User, viewModel: AppViewModel, onTeacherSelected: ((String
             members.filter { it.role == Role.STUDENT }.forEach { student -> RecordCard { Text(student.name); Text(student.registration); Text(if (student.active) "Ativo" else "Inativo") } }
             if (user.role == Role.CAE || user.role == Role.COORDINATOR) {
                 val former = data.membershipChanges.filter { schoolClass.id in it.before?.classIds.orEmpty() && schoolClass.id !in it.after.classIds }.map { it.userId }.distinct()
-                if (former.isNotEmpty()) { Heading("Vínculos anteriores"); former.forEach { id -> Text(data.users.firstOrNull { it.id == id }?.name ?: "Usuário arquivado") } }
+                if (former.isNotEmpty()) { Heading("Vínculos anteriores"); former.forEach { id -> val formerUser = data.users.firstOrNull { it.id == id }; if (formerUser != null && data.membershipChanges.any { it.userId == id && it.before?.role == Role.TEACHER }) TextButton(onClick = { if (onTeacherSelected != null) onTeacherSelected(id, schoolClass.id) else memberId = id }) { Text("Ver professor: ${formerUser.name}") } else Text(formerUser?.name ?: "Usuário arquivado") } }
             }
         }
     } else TurmasListScreen(user.withClassInfo(data.classes), data.classes.filter { canViewClass(user, it) }.map { it.toPresentation(data.users) }, { editingId = "new" }, { selectedId = it.id })
