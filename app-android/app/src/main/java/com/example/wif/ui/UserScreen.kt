@@ -38,7 +38,7 @@ fun UserScreen(actor: User, viewModel: AppViewModel) {
         if (filtered.isEmpty()) Text("Nenhum usuário encontrado.")
         filtered.sortedBy { it.name }.forEach { user ->
             Panel {
-                Heading(user.name, "${user.registration} • ${user.role.label}")
+                Heading(user.name, "${user.registration} • ${user.role.label}", compact = true)
                 Text(if (user.active) "Ativo" else "Inativo")
                 TextButton(onClick = { editingId = user.id }) { Text("Editar ${user.name}") }
             }

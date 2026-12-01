@@ -36,13 +36,15 @@ fun WifApp(viewModel: AppViewModel) {
     val data by viewModel.data.collectAsStateWithLifecycle()
     val session by viewModel.session.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
     val user = data.users.firstOrNull { it.id == session && it.active }
     Scaffold(topBar = {
         TopAppBar(title = { Column { Text("IFSP / Campus Salto", style = MaterialTheme.typography.titleMedium); Text("WarnIF", style = MaterialTheme.typography.labelMedium) } }, actions = {
-            if (user != null) TextButton(onClick = { viewModel.container.auth.signOut() }) { Text("Sair") }
+            if (user != null) TextButton(onClick = { viewModel.execute { viewModel.container.auth.signOut() } }) { Text("Sair") }
         })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            if (busy) androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             if (BuildConfig.DEMO_MODE) Text("DEMONSTRAÇÃO • Dados fictícios neste dispositivo", Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             if (user == null) LoginScreen(viewModel) else HomeScreen(user, viewModel)
         }
@@ -83,23 +85,20 @@ private fun LoginScreen(viewModel: AppViewModel) {
 @Composable
 fun HomeScreen(user: User, viewModel: AppViewModel) {
     var tab by rememberSaveable(user.id) { mutableStateOf(if (user.role == Role.STUDENT) "Avisos" else if (user.role == Role.CAE) "Usuários" else "Turmas") }
-    val tabs = if (user.role == Role.STUDENT) listOf("Avisos", "Perfil") else if (user.role == Role.CAE) listOf("Usuários", "Turmas", "Avisos", "Perfil") else listOf("Turmas", "Avisos", "Perfil")
+    val tabs = if (user.role == Role.STUDENT) listOf("Avisos", "Histórico", "Perfil") else if (user.role == Role.CAE) listOf("Usuários", "Turmas", "Avisos", "Histórico", "Perfil") else listOf("Turmas", "Avisos", "Histórico", "Perfil")
     Column {
         Column(Modifier.weight(1f)) {
             when (tab) {
                 "Turmas" -> ClassScreen(user, viewModel)
                 "Usuários" -> UserScreen(user, viewModel)
                 "Avisos" -> NoticeHub(user, viewModel)
+                "Histórico" -> HistoryScreen(user, viewModel)
                 "Perfil" -> Page { ProfileScreen(user, viewModel) }
-                else -> Page {
-                    Heading("Olá, ${user.name.substringBefore(' ')}", user.role.label)
-                    if (user.role != Role.STUDENT) Button(onClick = { tab = "Turmas" }) { Text("Consultar turmas") }
-                    ProfileScreen(user, viewModel)
-                }
+                else -> Page { ProfileScreen(user, viewModel) }
             }
         }
-        androidx.compose.material3.NavigationBar {
-            tabs.forEach { item -> NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { Text(item.take(1)) }, label = { Text(item) }) }
+        androidx.compose.material3.NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            tabs.forEach { item -> NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { NavigationIcon(item) }, label = { Text(item) }) }
         }
     }
 }
@@ -107,11 +106,11 @@ fun HomeScreen(user: User, viewModel: AppViewModel) {
 @Composable
 fun ProfileScreen(user: User, viewModel: AppViewModel) {
     Panel {
-        Heading("Meu perfil")
+        Heading("Meu perfil", compact = true)
         Text(user.name)
         Text("${user.registration} • ${user.role.label}")
         Text("Curso: ${user.courseId.ifBlank { "Campus" }}")
         Text("Dados fictícios • Sem sincronização web ou SUAP", style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = { viewModel.container.auth.signOut() }) { Text("Encerrar sessão") }
+        TextButton(onClick = { viewModel.execute { viewModel.container.auth.signOut() } }) { Text("Encerrar sessão") }
     }
 }

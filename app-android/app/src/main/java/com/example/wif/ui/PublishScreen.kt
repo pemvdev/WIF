@@ -43,7 +43,7 @@ fun PublishScreen(user: User, viewModel: AppViewModel) {
         authored.forEach { notice ->
             Panel {
                 Text(if (notice.publishedAt == null) "RASCUNHO" else "PUBLICADO • ${notice.category.label}")
-                Heading(notice.title)
+                Heading(notice.title, compact = true)
                 Text(notice.targetClassId?.let { id -> data.classes.firstOrNull { it.id == id }?.name } ?: "Campus")
                 if (notice.publishedAt != null) {
                     val eligible = data.users.filter { it.active && it.role == Role.STUDENT && (notice.targetClassId == null || notice.targetClassId in it.classIds) }

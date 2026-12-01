@@ -25,6 +25,7 @@ class DemoUserRepository(private val store: DemoStore, private val auth: AuthRep
         ensure(normalized.role !in listOf(Role.CAE, Role.COORDINATOR) || normalized.classIds.isEmpty(), "Este perfil não utiliza vínculos individuais de turma.")
         ensure(normalized.role != Role.CAE || normalized.courseId.isBlank(), "O perfil CAE tem abrangência de campus.")
         store.update { data ->
+            ensure(auth.session.value == session.id, "Sua sessão terminou. Entre novamente.")
             val actor = data.users.firstOrNull { it.id == session.id && it.active }
             ensure(actor?.role == Role.CAE, "A gestão de usuários é restrita à CAE.")
             val existing = data.users.firstOrNull { it.id == normalized.id }

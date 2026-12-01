@@ -31,8 +31,8 @@ fun Panel(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun Heading(title: String, subtitle: String? = null) {
-    Text(title, style = MaterialTheme.typography.headlineSmall)
+fun Heading(title: String, subtitle: String? = null, compact: Boolean = false) {
+    Text(title, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall)
     if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 

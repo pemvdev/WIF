@@ -39,7 +39,7 @@ fun ClassScreen(user: User, viewModel: AppViewModel) {
         if (filtered.isEmpty()) Text("Nenhuma turma encontrada.")
         filtered.sortedBy { it.name }.forEach { schoolClass ->
             Panel {
-                Heading(schoolClass.name, "${schoolClass.semester}º semestre • ${schoolClass.shift}")
+                Heading(schoolClass.name, "${schoolClass.semester}º semestre • ${schoolClass.shift}", compact = true)
                 Text("${courses[schoolClass.courseId]} • ${if (schoolClass.active) "Ativa" else "Inativa"}")
                 Text("${data.users.count { it.role == Role.STUDENT && schoolClass.id in it.classIds && it.active }} estudantes vinculados")
                 if (canManageClass(user, schoolClass)) TextButton(onClick = { editingId = schoolClass.id }) { Text("Gerenciar ${schoolClass.name}") }

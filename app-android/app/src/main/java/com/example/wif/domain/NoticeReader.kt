@@ -32,6 +32,7 @@ class DemoNoticeReader(private val store: DemoStore, private val auth: AuthRepos
     override suspend fun markRead(id: String) {
         val session = auth.requireUser()
         store.update { data ->
+            ensure(auth.session.value == session.id, "Sua sessão terminou. Entre novamente.")
             val user = data.users.firstOrNull { it.id == session.id && it.active }
             val notice = data.notices.firstOrNull { it.id == id }
             ensure(user != null && notice != null && canReadNotice(user, notice, data.classes), "Aviso não encontrado ou acesso não permitido.")

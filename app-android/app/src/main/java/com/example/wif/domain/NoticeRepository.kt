@@ -51,6 +51,7 @@ class DemoNoticeRepository(private val store: DemoStore, private val auth: AuthR
         ensure(!input.publish || message.isNotBlank(), "Escreva a mensagem antes de publicar.")
         input.attachment?.let { ensure(it.size in 1..MAX_PDF_BYTES && pdfStorage.isValid(it), "Selecione um PDF válido de até 10 MB.") }
         store.update { data ->
+            ensure(auth.session.value == session.id, "Sua sessão terminou. Entre novamente.")
             val user = data.users.firstOrNull { it.id == session.id && it.active }
             ensure(user != null && canPublishTo(user, input.targetClassId, data.classes), "Você não pode publicar para estes destinatários.")
             val existing = data.notices.firstOrNull { it.id == input.id }

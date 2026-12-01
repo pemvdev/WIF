@@ -38,6 +38,7 @@ class DemoClassRepository(private val store: DemoStore, private val auth: AuthRe
         ensure(normalized.shift in listOf("Matutino", "Vespertino", "Noturno", "Integral"), "Selecione um turno válido.")
         ensure(normalized.entryYear in 2000..(Calendar.getInstance().get(Calendar.YEAR) + 1), "Informe um ano de ingresso válido.")
         store.update { data ->
+            ensure(auth.session.value == session.id, "Sua sessão terminou. Entre novamente.")
             val user = data.users.firstOrNull { it.id == session.id && it.active }
             ensure(user != null && canManageClass(user, normalized), "Você não tem permissão para manter esta turma.")
             val existing = data.classes.firstOrNull { it.id == normalized.id }

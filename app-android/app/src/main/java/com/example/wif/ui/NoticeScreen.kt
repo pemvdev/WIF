@@ -47,7 +47,7 @@ fun NoticeScreen(user: User, viewModel: AppViewModel) {
             if (notice == null) Text("Aviso não encontrado ou acesso não permitido.") else {
                 Heading("Aviso", notice.category.label)
                 Panel {
-                    Heading(notice.title)
+                    Heading(notice.title, compact = true)
                     val author = data.users.firstOrNull { it.id == notice.authorId }
                     Text("${author?.name ?: "Autor indisponível"} • ${author?.role?.label.orEmpty()}")
                     Text(SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(notice.publishedAt!!)))
@@ -71,7 +71,7 @@ fun NoticeScreen(user: User, viewModel: AppViewModel) {
         filtered.forEach { notice ->
             Panel {
                 Text("${notice.category.label} • ${if (user.id in notice.readBy) "Lido" else "Não lido"}")
-                Heading(notice.title)
+                Heading(notice.title, compact = true)
                 Text(notice.message.take(140))
                 Text(notice.targetClassId?.let { id -> data.classes.firstOrNull { it.id == id }?.name } ?: "Campus")
                 TextButton(onClick = { selectedId = notice.id }) { Text("Ler aviso: ${notice.title}") }
