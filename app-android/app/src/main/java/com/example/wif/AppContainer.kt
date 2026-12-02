@@ -5,22 +5,22 @@ import com.example.wif.data.AndroidNoticeNotifications
 import com.example.wif.data.RoomDemoStore
 import com.example.wif.data.LocalPdfStorage
 import com.example.wif.data.Pbkdf2PasswordHasher
-import com.example.wif.domain.AuthRepository
-import com.example.wif.domain.ClassRepository
-import com.example.wif.domain.DemoClassRepository
-import com.example.wif.domain.DemoHistoryRepository
-import com.example.wif.domain.DemoNoticeReader
-import com.example.wif.domain.DemoNoticeRepository
+import com.example.wif.domain.auth.AuthRepository
+import com.example.wif.domain.turmas.ClassRepository
+import com.example.wif.domain.turmas.DemoClassRepository
+import com.example.wif.domain.historico.DemoHistoryRepository
+import com.example.wif.domain.avisos.DemoNoticeReader
+import com.example.wif.domain.avisos.DemoNoticeRepository
 import com.example.wif.domain.DemoStore
-import com.example.wif.domain.DemoUserRepository
-import com.example.wif.domain.HistoryRepository
-import com.example.wif.domain.LocalAuthRepository
-import com.example.wif.domain.NoticeNotificationCoordinator
-import com.example.wif.domain.NoticeReader
-import com.example.wif.domain.NoticeRepository
-import com.example.wif.domain.PasswordHasher
-import com.example.wif.domain.PdfStorage
-import com.example.wif.domain.UserRepository
+import com.example.wif.domain.usuarios.DemoUserRepository
+import com.example.wif.domain.historico.HistoryRepository
+import com.example.wif.domain.auth.LocalAuthRepository
+import com.example.wif.domain.avisos.NoticeNotificationCoordinator
+import com.example.wif.domain.avisos.NoticeReader
+import com.example.wif.domain.avisos.NoticeRepository
+import com.example.wif.domain.auth.PasswordHasher
+import com.example.wif.domain.avisos.PdfStorage
+import com.example.wif.domain.usuarios.UserRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -46,8 +46,25 @@ class AppContainer(context: Context) {
 
     init {
         notificationScope.launch {
-            combine(store.data, auth.session, notifications.availability) { data, session, _ -> data to session }.catch { runCatching { notifications.cancelExcept(null, emptySet()) } }.collectLatest { (data, session) ->
-                try { notificationCoordinator.reconcile(data, session) } catch (error: CancellationException) { throw error } catch (_: Exception) { runCatching { notifications.cancelExcept(null, emptySet()) } }
+            combine(
+                store.data,
+                auth.session,
+                notifications.availability
+            ) { data, session, _ -> data to session }.catch {
+                runCatching {
+                    notifications.cancelExcept(
+                        null,
+                        emptySet()
+                    )
+                }
+            }.collectLatest { (data, session) ->
+                try {
+                    notificationCoordinator.reconcile(data, session)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    runCatching { notifications.cancelExcept(null, emptySet()) }
+                }
             }
         }
     }

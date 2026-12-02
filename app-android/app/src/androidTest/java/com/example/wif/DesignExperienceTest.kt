@@ -24,9 +24,11 @@ import org.junit.Rule
 import org.junit.Test
 
 class DesignExperienceTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
 
-    @Before fun reset() = runBlocking<Unit> {
+    @Before
+    fun reset() = runBlocking<Unit> {
         val container = (compose.activity.application as WifApplication).container
         container.auth.signOut()
         container.store.update { DemoData() }
@@ -34,43 +36,53 @@ class DesignExperienceTest {
 
     private fun screenshot(name: String) {
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-        compose.activity.getExternalFilesDir("qa")!!.resolve("$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        compose.activity.getExternalFilesDir("qa")!!.resolve("$name.png").outputStream()
+            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun unreadFilterSurvivesRotationAndClearRestoresFeed() {
+    @Test
+    fun unreadFilterSurvivesRotationAndClearRestoresFeed() {
         screenshot("login-refinado")
         compose.loginAs("Aluno")
         screenshot("mural-refinado")
-        compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Aula de Banco de Dados transferida"))
+        compose.onNodeWithTag("notices-list")
+            .performScrollToNode(hasText("Aula de Banco de Dados transferida"))
         compose.onNodeWithText("Aula de Banco de Dados transferida").performClick()
         screenshot("aviso-refinado")
         compose.onNodeWithText("Marcar como lido").performScrollTo().performClick()
-        compose.waitUntil(10000) { compose.onAllNodesWithText("Marcado como lido").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithText("Marcado como lido").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithContentDescription("Voltar").performClick()
         compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Não lidos"))
         compose.onNodeWithText("Não lidos").performClick()
         compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Buscar nos avisos"))
-        compose.onNodeWithText("Buscar nos avisos").performTextInput("Aula de Banco de Dados transferida")
+        compose.onNodeWithText("Buscar nos avisos")
+            .performTextInput("Aula de Banco de Dados transferida")
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("Não lidos").assertIsSelected()
-        compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Nenhum aviso encontrado"))
+        compose.onNodeWithTag("notices-list")
+            .performScrollToNode(hasText("Nenhum aviso encontrado"))
         screenshot("busca-vazia")
         compose.onNodeWithText("Limpar busca e filtros").performClick()
         compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Todos"))
         compose.onNodeWithText("Todos").assertIsSelected()
-        compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Aula de Banco de Dados transferida"))
+        compose.onNodeWithTag("notices-list")
+            .performScrollToNode(hasText("Aula de Banco de Dados transferida"))
         compose.onNodeWithText("Aula de Banco de Dados transferida").assertIsDisplayed()
         compose.onNodeWithText("Perfil").performClick()
         compose.onNodeWithText("ADS 2024").assertIsDisplayed()
         screenshot("perfil-refinado")
     }
 
-    @Test fun emptyClassSearchOffersRecovery() {
+    @Test
+    fun emptyClassSearchOffersRecovery() {
         compose.loginAs("Coordenador")
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Buscar turma"))
         compose.onNodeWithText("Buscar turma").performTextInput("turma inexistente")
         closeSoftKeyboard()
-        compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Nenhuma turma encontrada"))
+        compose.onNodeWithTag("classes-list")
+            .performScrollToNode(hasText("Nenhuma turma encontrada"))
         compose.onNodeWithText("Limpar busca e filtros").performClick()
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("ADS 2024"))
         compose.onNodeWithText("ADS 2024").assertIsDisplayed()

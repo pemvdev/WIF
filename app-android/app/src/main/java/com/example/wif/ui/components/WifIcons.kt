@@ -16,7 +16,13 @@ object WifIcons {
 
     val Bell: ImageVector by lazy {
         vectorIcon("Bell") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(18f, 8f)
                 curveTo(18f, 4.69f, 15.31f, 2f, 12f, 2f)
                 curveTo(8.69f, 2f, 6f, 4.69f, 6f, 8f)
@@ -33,7 +39,13 @@ object WifIcons {
 
     val Calendar: ImageVector by lazy {
         vectorIcon("Calendar") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(19f, 4f)
                 horizontalLineTo(5f)
                 curveTo(3.9f, 4f, 3f, 4.9f, 3f, 6f)
@@ -56,7 +68,13 @@ object WifIcons {
 
     val ShieldCheck: ImageVector by lazy {
         vectorIcon("ShieldCheck") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(12f, 2f)
                 lineTo(4f, 5f)
                 verticalLineTo(11f)
@@ -74,7 +92,13 @@ object WifIcons {
 
     val School: ImageVector by lazy {
         vectorIcon("School") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(22f, 10f)
                 lineTo(12f, 5f)
                 lineTo(2f, 10f)
@@ -92,7 +116,13 @@ object WifIcons {
 
     val Group: ImageVector by lazy {
         vectorIcon("Group") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(17f, 21f)
                 verticalLineTo(19f)
                 curveTo(17f, 16.79f, 15.21f, 15f, 13f, 15f)
@@ -117,7 +147,13 @@ object WifIcons {
 
     val Document: ImageVector by lazy {
         vectorIcon("Document") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(14f, 2f)
                 horizontalLineTo(6f)
                 curveTo(4.9f, 2f, 4f, 2.9f, 4f, 4f)
@@ -141,7 +177,13 @@ object WifIcons {
 
     val AttachFile: ImageVector by lazy {
         vectorIcon("AttachFile") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(21.44f, 11.05f)
                 lineTo(12.25f, 20.24f)
                 curveTo(9.91f, 22.58f, 6.11f, 22.58f, 3.77f, 20.24f)
@@ -159,7 +201,13 @@ object WifIcons {
 
     val Eye: ImageVector by lazy {
         vectorIcon("Eye") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(1f, 12f)
                 curveTo(1f, 12f, 5f, 5f, 12f, 5f)
                 curveTo(19f, 5f, 23f, 12f, 23f, 12f)
@@ -167,7 +215,7 @@ object WifIcons {
                 curveTo(5f, 19f, 1f, 12f, 1f, 12f)
                 close()
             }
-            path( fill = SolidColor(Color.Black), pathFillType = PathFillType.NonZero ) {
+            path(fill = SolidColor(Color.Black), pathFillType = PathFillType.NonZero) {
                 moveTo(12f, 9f)
                 curveTo(13.66f, 9f, 15f, 10.34f, 15f, 12f)
                 curveTo(15f, 13.66f, 13.66f, 15f, 12f, 15f)
@@ -180,7 +228,13 @@ object WifIcons {
 
     val EyeOff: ImageVector by lazy {
         vectorIcon("EyeOff") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(17.94f, 17.94f)
                 curveTo(16.23f, 19.24f, 14.15f, 19.96f, 12f, 20f)
                 curveTo(5f, 20f, 1f, 12f, 1f, 12f)
@@ -197,7 +251,13 @@ object WifIcons {
 
     val Sync: ImageVector by lazy {
         vectorIcon("Sync") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(23f, 4f)
                 verticalLineTo(10f)
                 horizontalLineTo(17f)
@@ -218,7 +278,13 @@ object WifIcons {
 
     val Logout: ImageVector by lazy {
         vectorIcon("Logout") {
-            path( fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round ) {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
                 moveTo(9f, 21f)
                 horizontalLineTo(5f)
                 curveTo(3.9f, 21f, 3f, 20.1f, 3f, 19f)
@@ -235,6 +301,12 @@ object WifIcons {
     }
 
     private fun vectorIcon(name: String, block: ImageVector.Builder.() -> Unit): ImageVector {
-        return ImageVector.Builder( name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f ).apply(block).build()
+        return ImageVector.Builder(
+            name = name,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply(block).build()
     }
 }

@@ -6,8 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.wif.data.LocalPdfStorage
 import com.example.wif.domain.DomainException
-import com.example.wif.domain.MAX_PDF_BYTES
-import com.example.wif.domain.PdfAttachment
+import com.example.wif.domain.avisos.MAX_PDF_BYTES
+import com.example.wif.domain.avisos.PdfAttachment
 import java.io.File
 import java.io.RandomAccessFile
 import java.util.UUID
@@ -23,10 +23,14 @@ class PdfStorageTest {
     private val context = ApplicationProvider.getApplicationContext<WifApplication>()
     private val storage = LocalPdfStorage(context)
 
-    private fun file(): File = context.filesDir.resolve("attachments").apply { mkdirs() }.resolve("${UUID.randomUUID()}.pdf")
-    private fun uri(file: File): String = FileProvider.getUriForFile(context, "${context.packageName}.files", file).toString()
+    private fun file(): File = context.filesDir.resolve("attachments").apply { mkdirs() }
+        .resolve("${UUID.randomUUID()}.pdf")
 
-    @Test fun validPdfCanBeImportedAndSurvivesStorageRecreation() = runBlocking<Unit> {
+    private fun uri(file: File): String =
+        FileProvider.getUriForFile(context, "${context.packageName}.files", file).toString()
+
+    @Test
+    fun validPdfCanBeImportedAndSurvivesStorageRecreation() = runBlocking<Unit> {
         val source = file()
         try {
             val pdf = PdfDocument()
@@ -34,14 +38,19 @@ class PdfStorageTest {
                 val page = pdf.startPage(PdfDocument.PageInfo.Builder(200, 200, 1).create())
                 pdf.finishPage(page)
                 source.outputStream().use { pdf.writeTo(it) }
-            } finally { pdf.close() }
+            } finally {
+                pdf.close()
+            }
             val attachment = storage.importPdf(uri(source))
             assertTrue(LocalPdfStorage(context).isValid(attachment))
             context.filesDir.resolve("attachments/${attachment.id}.pdf").delete()
-        } finally { source.delete() }
+        } finally {
+            source.delete()
+        }
     }
 
-    @Test fun disguisedOversizeAndPathTraversalAreRejected() = runBlocking<Unit> {
+    @Test
+    fun disguisedOversizeAndPathTraversalAreRejected() = runBlocking<Unit> {
         val source = file()
         try {
             source.writeText("%PDF-fake")
@@ -50,6 +59,8 @@ class PdfStorageTest {
             assertThrows(DomainException::class.java) { runBlocking { storage.importPdf(uri(source)) } }
             assertThrows(DomainException::class.java) { runBlocking { storage.importPdf("file:///private/document.pdf") } }
             assertFalse(storage.isValid(PdfAttachment("../../outside", "test.pdf", 1)))
-        } finally { source.delete() }
+        } finally {
+            source.delete()
+        }
     }
 }

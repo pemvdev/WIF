@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) container.notifications.acceptIntent(intent)
         setContent { WIFTheme { WifApp(viewModel(factory = AppViewModel.factory(container))) } }
     }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         (application as WifApplication).container.notifications.acceptIntent(intent)

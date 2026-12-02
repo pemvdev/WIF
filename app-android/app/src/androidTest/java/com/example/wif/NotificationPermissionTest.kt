@@ -19,31 +19,53 @@ import org.junit.Rule
 import org.junit.Test
 
 class NotificationPermissionTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
 
     // Run separately after revoking POST_NOTIFICATIONS with adb, before starting instrumentation.
-    @Test fun nativePromptCanBeDeniedWithoutBlockingMuralAndEnabledLater() {
-        assumeTrue(Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(compose.activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+    @Test
+    fun nativePromptCanBeDeniedWithoutBlockingMuralAndEnabledLater() {
+        assumeTrue(
+            Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
+                compose.activity,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        )
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        instrumentation.uiAutomation.serviceInfo = instrumentation.uiAutomation.serviceInfo.apply { flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS }
+        instrumentation.uiAutomation.serviceInfo = instrumentation.uiAutomation.serviceInfo.apply {
+            flags =
+                flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+        }
         val container = (compose.activity.application as WifApplication).container
         runBlocking { container.auth.signOut(); container.store.update { DemoData() } }
-        compose.activity.getSharedPreferences("notification-settings", Context.MODE_PRIVATE).edit().clear().commit()
+        compose.activity.getSharedPreferences("notification-settings", Context.MODE_PRIVATE).edit()
+            .clear().commit()
         container.notifications.refresh()
         compose.submitDemoLogin("SL3012456")
         var deny: AccessibilityNodeInfo? = null
         compose.waitUntil(30000) {
             val root = instrumentation.uiAutomation.rootInActiveWindow
-            deny = root?.findAccessibilityNodeInfosByViewId("${root.packageName}:id/permission_deny_button")?.firstOrNull() ?: root?.findAccessibilityNodeInfosByViewId("com.android.permissioncontroller:id/permission_deny_button")?.firstOrNull()
+            deny =
+                root?.findAccessibilityNodeInfosByViewId("${root.packageName}:id/permission_deny_button")
+                    ?.firstOrNull()
+                    ?: root?.findAccessibilityNodeInfosByViewId("com.android.permissioncontroller:id/permission_deny_button")
+                        ?.firstOrNull()
             deny != null
         }
-        instrumentation.uiAutomation.takeScreenshot().let { bitmap -> compose.activity.getExternalFilesDir("qa")!!.resolve("notification-permission.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+        instrumentation.uiAutomation.takeScreenshot().let { bitmap ->
+            compose.activity.getExternalFilesDir("qa")!!.resolve("notification-permission.png")
+                .outputStream()
+                .use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
         assertTrue(deny!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         compose.onNodeWithText("Ativar notificações").assertIsDisplayed()
         compose.onNodeWithText("Olá, Mariana").assertIsDisplayed()
         val manager = compose.activity.getSystemService(NotificationManager::class.java)
         assertTrue(manager.activeNotifications.isEmpty())
-        instrumentation.uiAutomation.grantRuntimePermission("com.example.wif", Manifest.permission.POST_NOTIFICATIONS)
+        instrumentation.uiAutomation.grantRuntimePermission(
+            "com.example.wif",
+            Manifest.permission.POST_NOTIFICATIONS
+        )
         container.notifications.refresh()
         compose.waitUntil(10000) { manager.activeNotifications.any { it.tag == "student/class-change" } }
     }

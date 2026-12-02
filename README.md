@@ -45,7 +45,38 @@ Não há backend, Firebase ou integração SUAP nesta entrega, conforme o escopo
 
 ## Arquitetura e contratos
 
-`com.example.wif.ui.screens`, `ui.components` e `ui.theme` reúnem as telas, os componentes e o tema adaptados da [referência WarnIF](https://github.com/ThalesAndre/warnif-app), commit `f74f347`. `com.example.wif.ui` integra esses componentes aos casos de uso. `domain` contém contratos e regras; `data` implementa armazenamento, hashes, PDFs e notificações. `AppContainer`, instanciado por `WifApplication`, registra as dependências por interface.
+As telas, os componentes e o tema foram adaptados da [referência WarnIF](https://github.com/ThalesAndre/warnif-app), commit `f74f347`. Os arquivos são organizados por funcionalidade dentro de cada camada:
+
+```text
+com.example.wif
+├── ui
+│   ├── login
+│   ├── avisos
+│   ├── turmas
+│   ├── usuarios
+│   ├── historico
+│   ├── perfil
+│   ├── components
+│   ├── theme
+│   ├── WifApp.kt
+│   └── AppViewModel.kt
+├── domain
+│   ├── auth
+│   ├── avisos
+│   ├── turmas
+│   ├── usuarios
+│   ├── historico
+│   ├── model
+│   ├── java
+│   ├── Models.kt
+│   └── DemoStore.kt
+└── data
+    └── room
+```
+
+`ui` agrupa as telas e seus adaptadores por funcionalidade. `components` e `theme` são compartilhados; `WifApp` mantém a navegação e `AppViewModel` continua coordenando o estado da aplicação. `domain` reúne contratos, validações e permissões de cada funcionalidade; `Models.kt`, `DemoStore`, os modelos de apresentação e os auxiliares Java permanecem compartilhados. `data` implementa armazenamento, hashes, PDFs e notificações; o banco, as entidades e os DAOs ficam em `data.room`. `AppContainer`, instanciado por `WifApplication`, registra as dependências por interface.
+
+A reorganização altera pacotes e imports, preservando os contratos existentes, o identificador do aplicativo e o esquema do Room. As referências dos testes acompanham os novos pacotes. Para acompanhar o cadastro de um aviso: `ui/avisos/PublishNoticeScreen.kt` → `ui/avisos/NoticeFormActions.kt` → `domain/avisos/NoticeRepository.kt` → `data/RoomDemoStore.kt` → `data/room`.
 
 | Contrato | Entrada e resultado | Regra principal |
 | --- | --- | --- |

@@ -21,7 +21,10 @@ class AppViewModel(val container: AppContainer) : ViewModel() {
     private val mutableBusy = MutableStateFlow(false)
     val busy = mutableBusy.asStateFlow()
     val session = container.auth.session
-    val data = container.store.data.map { it.copy(credentials = emptyList()) }.catch { mutableMessage.value = "Não foi possível carregar os dados locais. Tente reabrir o aplicativo." }.stateIn(viewModelScope, SharingStarted.Eagerly, DemoData(credentials = emptyList()))
+    val data = container.store.data.map { it.copy(credentials = emptyList()) }.catch {
+        mutableMessage.value =
+            "Não foi possível carregar os dados locais. Tente reabrir o aplicativo."
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, DemoData(credentials = emptyList()))
 
     fun execute(success: String? = null, action: suspend () -> Unit) {
         if (mutableBusy.value) return
@@ -36,16 +39,22 @@ class AppViewModel(val container: AppContainer) : ViewModel() {
                 mutableMessage.value = error.message
             } catch (_: Exception) {
                 mutableMessage.value = "Não foi possível concluir a operação. Tente novamente."
-            } finally { mutableBusy.value = false }
+            } finally {
+                mutableBusy.value = false
+            }
         }
     }
 
-    fun clearMessage() { mutableMessage.value = null }
+    fun clearMessage() {
+        mutableMessage.value = null
+    }
 
     companion object {
-        fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = AppViewModel(container) as T
-        }
+        fun factory(container: AppContainer): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    AppViewModel(container) as T
+            }
     }
 }

@@ -1,1 +1,7 @@
-<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="22%"><bitmap android:src="@drawable/warnif_launcher" android:gravity="fill" android:filter="true" /></inset>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="22%">
+    <bitmap
+        android:src="@drawable/warnif_launcher"
+        android:gravity="fill"
+        android:filter="true" />
+</inset>

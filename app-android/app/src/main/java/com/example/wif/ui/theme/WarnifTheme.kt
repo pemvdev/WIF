@@ -55,11 +55,43 @@ fun NoticeCategory.badgeColors(): Pair<Color, Color> = when (this) {
     NoticeCategory.ACADEMICO -> WifColors.IfspGreenSoft to WifColors.IfspGreen
 }
 
-private val LightColorScheme = lightColorScheme( primary = WifColors.IfspGreen, onPrimary = Color.White, primaryContainer = WifColors.IfspGreenSoft, onPrimaryContainer = WifColors.IfspGreenDark, secondary = WifColors.IfspGreenDark, onSecondary = Color.White, background = WifColors.Background, onBackground = WifColors.TextPrimary, surface = WifColors.Surface, onSurface = WifColors.TextPrimary, surfaceVariant = WifColors.SurfaceMuted, onSurfaceVariant = WifColors.TextSecondary, outline = WifColors.CardBorder, error = WifColors.DangerText )
+private val LightColorScheme = lightColorScheme(
+    primary = WifColors.IfspGreen,
+    onPrimary = Color.White,
+    primaryContainer = WifColors.IfspGreenSoft,
+    onPrimaryContainer = WifColors.IfspGreenDark,
+    secondary = WifColors.IfspGreenDark,
+    onSecondary = Color.White,
+    background = WifColors.Background,
+    onBackground = WifColors.TextPrimary,
+    surface = WifColors.Surface,
+    onSurface = WifColors.TextPrimary,
+    surfaceVariant = WifColors.SurfaceMuted,
+    onSurfaceVariant = WifColors.TextSecondary,
+    outline = WifColors.CardBorder,
+    error = WifColors.DangerText
+)
 
-private val WifTypography = Typography( headlineMedium = TextStyle( fontSize = 24.sp, fontWeight = FontWeight.Bold ), titleLarge = TextStyle( fontSize = 20.sp, fontWeight = FontWeight.Bold ), titleMedium = TextStyle( fontSize = 16.sp, fontWeight = FontWeight.SemiBold ), bodyLarge = TextStyle( fontSize = 16.sp, lineHeight = 24.sp ), bodyMedium = TextStyle( fontSize = 14.sp, lineHeight = 22.sp ), labelMedium = TextStyle( fontSize = 12.sp, fontWeight = FontWeight.SemiBold ), labelSmall = TextStyle( fontSize = 12.sp, fontWeight = FontWeight.Medium ) )
+private val WifTypography = Typography(
+    headlineMedium = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold),
+    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
+    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+    labelSmall = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium)
+)
 
 @Composable
 fun WifTheme(content: @Composable () -> Unit) {
-    MaterialTheme( colorScheme = LightColorScheme, typography = WifTypography, shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(28.dp)), content = content )
+    MaterialTheme(
+        colorScheme = LightColorScheme,
+        typography = WifTypography,
+        shapes = Shapes(
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(20.dp),
+            large = RoundedCornerShape(28.dp)
+        ),
+        content = content
+    )
 }

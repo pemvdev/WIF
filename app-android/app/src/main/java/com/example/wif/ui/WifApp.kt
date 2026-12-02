@@ -1,5 +1,15 @@
 package com.example.wif.ui
 
+import com.example.wif.ui.avisos.NoticeHub
+import com.example.wif.ui.avisos.ProfessorDashboard
+import com.example.wif.ui.components.IconForTab
+import com.example.wif.ui.components.NotificationPermission
+import com.example.wif.ui.historico.HistoryScreen
+import com.example.wif.ui.login.LoginRoute
+import com.example.wif.ui.perfil.ProfileScreen
+import com.example.wif.ui.turmas.ClassScreen
+import com.example.wif.ui.usuarios.UserScreen
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,26 +51,40 @@ fun WifApp(viewModel: AppViewModel) {
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val user = data.users.firstOrNull { it.id == session && it.active }
     Scaffold { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+        Box(
+            Modifier.fillMaxSize().padding(padding).imePadding(),
+            contentAlignment = Alignment.TopCenter
+        ) {
             Column(Modifier.widthIn(max = 840.dp).fillMaxSize()) {
                 if (busy) androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                if (user != null) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("Conta local • Dados neste aparelho", Modifier.weight(1f).padding(horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    TextButton(onClick = { viewModel.execute { viewModel.container.auth.signOut() } }) { Text("Sair") }
+                if (user != null) androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Conta local • Dados neste aparelho",
+                        Modifier.weight(1f).padding(horizontal = 16.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    TextButton(onClick = { viewModel.execute { viewModel.container.auth.signOut() } }) {
+                        Text(
+                            "Sair"
+                        )
+                    }
                 }
-                if (user == null) LoginScreen(viewModel) else {
+                if (user == null) LoginRoute(viewModel) else {
                     NotificationPermission(user, viewModel.container.notifications)
                     HomeScreen(user, viewModel)
                 }
             }
         }
     }
-    if (message != null) AlertDialog(onDismissRequest = viewModel::clearMessage, title = { Text("WarnIF") }, text = { Text(message!!) }, confirmButton = { TextButton(onClick = viewModel::clearMessage) { Text("Entendi") } })
-}
-
-@Composable
-private fun LoginScreen(viewModel: AppViewModel) {
-    com.example.wif.ui.screens.LoginScreen(errorMessage = null, onLoginSubmit = { registration, password -> viewModel.execute { viewModel.container.auth.login(registration, password) } }, onClearError = {})
+    if (message != null) AlertDialog(
+        onDismissRequest = viewModel::clearMessage,
+        title = { Text("WarnIF") },
+        text = { Text(message!!) },
+        confirmButton = { TextButton(onClick = viewModel::clearMessage) { Text("Entendi") } })
 }
 
 @Composable
@@ -80,25 +104,45 @@ fun HomeScreen(user: User, viewModel: AppViewModel) {
     Column {
         Column(Modifier.weight(1f)) {
             when (tab) {
-                "Turmas" -> ClassScreen(user, viewModel) { teacher, schoolClass -> inspectTeacher = teacher; inspectClass = schoolClass; tab = "Histórico" }
+                "Turmas" -> ClassScreen(user, viewModel) { teacher, schoolClass ->
+                    inspectTeacher = teacher; inspectClass = schoolClass; tab = "Histórico"
+                }
+
                 "Perfil" -> ProfileScreen(user, viewModel)
                 "Usuários" -> UserScreen(user, viewModel)
                 "Início" -> ProfessorDashboard(user, viewModel, onSeeAll = { tab = "Avisos" })
-                "Avisos" -> if (user.role in listOf(Role.CAE, Role.COORDINATOR)) HistoryScreen(user, viewModel) else NoticeHub(user, viewModel, requestedNoticeId, viewModel.container.notifications::consumeRoute)
+                "Avisos" -> if (user.role in listOf(Role.CAE, Role.COORDINATOR)) HistoryScreen(
+                    user,
+                    viewModel
+                ) else NoticeHub(
+                    user,
+                    viewModel,
+                    requestedNoticeId,
+                    viewModel.container.notifications::consumeRoute
+                )
+
                 "Histórico" -> HistoryScreen(user, viewModel, inspectTeacher, inspectClass)
                 else -> ProfileScreen(user, viewModel)
             }
         }
-        androidx.compose.material3.NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), tonalElevation = 0.dp, containerColor = com.example.wif.ui.theme.WifColors.Surface) {
+        androidx.compose.material3.NavigationBar(
+            windowInsets = WindowInsets(0, 0, 0, 0),
+            tonalElevation = 0.dp,
+            containerColor = com.example.wif.ui.theme.WifColors.Surface
+        ) {
             tabs.forEach { item ->
-                NavigationBarItem(selected = tab == item, onClick = { tab = item; inspectTeacher = null; inspectClass = null }, icon = { IconForTab(item) }, label = { Text(item, style = MaterialTheme.typography.labelMedium) }, colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = com.example.wif.ui.theme.WifColors.IfspGreenSoft, selectedIconColor = com.example.wif.ui.theme.WifColors.IfspGreen, selectedTextColor = com.example.wif.ui.theme.WifColors.IfspGreen))
+                NavigationBarItem(
+                    selected = tab == item,
+                    onClick = { tab = item; inspectTeacher = null; inspectClass = null },
+                    icon = { IconForTab(item) },
+                    label = { Text(item, style = MaterialTheme.typography.labelMedium) },
+                    colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                        indicatorColor = com.example.wif.ui.theme.WifColors.IfspGreenSoft,
+                        selectedIconColor = com.example.wif.ui.theme.WifColors.IfspGreen,
+                        selectedTextColor = com.example.wif.ui.theme.WifColors.IfspGreen
+                    )
+                )
             }
         }
     }
-}
-
-@Composable
-fun ProfileScreen(user: User, viewModel: AppViewModel) {
-    val data by viewModel.data.collectAsStateWithLifecycle()
-    com.example.wif.ui.screens.ProfileScreen(currentUser = user.withClassInfo(data.classes), onSyncClick = { viewModel.execute { throw DomainException("Integração SUAP e web pendente. Os dados são fictícios e locais.") } }, onLogoutClick = { viewModel.execute { viewModel.container.auth.signOut() } }, notificationContent = { TextButton(onClick = viewModel.container.notifications::openSettings) { Text("Configurar notificações do aparelho") } })
 }

@@ -1,7 +1,7 @@
 package com.example.wif.data
 
-import com.example.wif.domain.PasswordCredential
-import com.example.wif.domain.PasswordHasher
+import com.example.wif.domain.auth.PasswordCredential
+import com.example.wif.domain.auth.PasswordHasher
 import java.security.MessageDigest
 import java.security.SecureRandom
 import org.bouncycastle.crypto.digests.SHA256Digest
@@ -25,7 +25,9 @@ class Pbkdf2PasswordHasher : PasswordHasher {
             val generator = PKCS5S2ParametersGenerator(SHA256Digest())
             generator.init(bytes, salt.fromHex(), 600_000)
             (generator.generateDerivedParameters(256) as KeyParameter).key
-        } finally { bytes.fill(0) }
+        } finally {
+            bytes.fill(0)
+        }
     }
 
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }

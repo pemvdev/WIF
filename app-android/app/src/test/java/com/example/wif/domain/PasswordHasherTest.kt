@@ -7,7 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PasswordHasherTest {
-    @Test fun saltedHashesVerifyUnicodeAndRejectOtherPasswords() {
+    @Test
+    fun saltedHashesVerifyUnicodeAndRejectOtherPasswords() {
         val hasher = Pbkdf2PasswordHasher()
         val first = hasher.create("user", "SenhaSeguraÇ2026")
         val second = hasher.create("user", "SenhaSeguraÇ2026")

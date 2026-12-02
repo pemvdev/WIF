@@ -25,8 +25,14 @@ class WifDomainTest {
 
     @Test
     fun `builds institutional email for student and staff`() {
-        assertEquals( "sl3012456@aluno.ifsp.edu.br", SuapCredentialsValidator.buildInstitutionalEmail("SL3012456", true) )
-        assertEquals( "sl1023871@ifsp.edu.br", SuapCredentialsValidator.buildInstitutionalEmail("SL1023871", false) )
+        assertEquals(
+            "sl3012456@aluno.ifsp.edu.br",
+            SuapCredentialsValidator.buildInstitutionalEmail("SL3012456", true)
+        )
+        assertEquals(
+            "sl1023871@ifsp.edu.br",
+            SuapCredentialsValidator.buildInstitutionalEmail("SL1023871", false)
+        )
     }
 
     @Test
@@ -40,10 +46,16 @@ class WifDomainTest {
 
     @Test
     fun `lgpd compliance detects sensitive data and allows academic notices`() {
-        val clean = LgpdComplianceHelper.inspectNoticeContent( "Aula de Banco de Dados transferida", "A aula de hoje será no Laboratório 3, bloco B, às 19h." )
+        val clean = LgpdComplianceHelper.inspectNoticeContent(
+            "Aula de Banco de Dados transferida",
+            "A aula de hoje será no Laboratório 3, bloco B, às 19h."
+        )
         assertTrue(clean.isCompliant)
 
-        val sensitive = LgpdComplianceHelper.inspectNoticeContent( "Comprovante de aluno", "Aluno CPF 123.456.789-00 apresentou atestado médico." )
+        val sensitive = LgpdComplianceHelper.inspectNoticeContent(
+            "Comprovante de aluno",
+            "Aluno CPF 123.456.789-00 apresentou atestado médico."
+        )
         assertFalse(sensitive.isCompliant)
         assertTrue(sensitive.findings.any { it.contains("CPF") })
     }

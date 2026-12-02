@@ -27,9 +27,11 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class AcademicFlowTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
 
-    @Before fun reset() = runBlocking<Unit> {
+    @Before
+    fun reset() = runBlocking<Unit> {
         val container = (compose.activity.application as WifApplication).container
         container.auth.signOut()
         container.store.update { DemoData() }
@@ -40,17 +42,21 @@ class AcademicFlowTest {
     }
 
     private fun dismissResult() {
-        compose.waitUntil(10000) { compose.onAllNodesWithText("Entendi").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithText("Entendi").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Entendi").performClick()
     }
 
     private fun screenshot(name: String) {
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         val directory = compose.activity.getExternalFilesDir("qa")!!
-        directory.resolve("$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        directory.resolve("$name.png").outputStream()
+            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun caeCreatesAndDeactivatesClass() {
+    @Test
+    fun caeCreatesAndDeactivatesClass() {
         login("Equipe CAE")
         compose.onNodeWithText("Turmas").performClick()
         screenshot("turmas")
@@ -72,32 +78,38 @@ class AcademicFlowTest {
         compose.onNodeWithText("Inativa").assertIsDisplayed()
     }
 
-    @Test fun caeCreatesStudentAndFindsRegistration() {
+    @Test
+    fun caeCreatesStudentAndFindsRegistration() {
         login("Equipe CAE")
         screenshot("usuarios")
         compose.onNode(hasText("Cadastrar usuário") and hasClickAction()).performClick()
         screenshot("formulario-usuario")
-        compose.onNodeWithTag("Nome completo *").performScrollTo().performTextInput("Estudante de Teste")
+        compose.onNodeWithTag("Nome completo *").performScrollTo()
+            .performTextInput("Estudante de Teste")
         compose.onNodeWithTag("Prontuário SUAP *").performScrollTo().performTextInput("SL7654321")
         compose.onNodeWithTag("user-password").performScrollTo().performTextInput("SenhaTeste2026")
         compose.onNodeWithText("ADS 2024", substring = true).performScrollTo().performClick()
-        compose.onNode(hasText("Cadastrar usuário") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasText("Cadastrar usuário") and hasClickAction()).performScrollTo()
+            .performClick()
         dismissResult()
         compose.onNodeWithText("Nome ou prontuário").performTextInput("SL7654321")
         compose.onNodeWithTag("users-list").performScrollToNode(hasText("Estudante de Teste"))
         compose.onNodeWithText("Estudante de Teste").assertIsDisplayed()
     }
 
-    @Test fun studentHasOnlyReceivedNoticesAndProfile() {
+    @Test
+    fun studentHasOnlyReceivedNoticesAndProfile() {
         login("Aluno")
         compose.onNodeWithText("Histórico").assertDoesNotExist()
         compose.onNodeWithText("Turmas").assertDoesNotExist()
-        compose.onNodeWithTag("notices-list").performScrollToNode(hasText("Aula de Banco de Dados transferida"))
+        compose.onNodeWithTag("notices-list")
+            .performScrollToNode(hasText("Aula de Banco de Dados transferida"))
         compose.onNodeWithText("Aula de Banco de Dados transferida").assertIsDisplayed()
         compose.onNodeWithText("Renovação de auxílio estudantil").assertDoesNotExist()
     }
 
-    @Test fun coordinatorOpensClassRosterAndTeacherNoticeHistory() {
+    @Test
+    fun coordinatorOpensClassRosterAndTeacherNoticeHistory() {
         login("Coordenador")
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("ADS 2024"))
         compose.onNodeWithText("ADS 2024").performClick()
@@ -115,6 +127,7 @@ class AcademicFlowTest {
         compose.onNodeWithText("Filtros").performScrollTo().performClick()
         compose.onNodeWithText("Aplicar período").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Recolher").performScrollTo().performClick()
-        compose.onNodeWithText("Aula de Banco de Dados transferida").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Aula de Banco de Dados transferida").performScrollTo()
+            .assertIsDisplayed()
     }
 }

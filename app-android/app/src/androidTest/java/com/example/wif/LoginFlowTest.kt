@@ -14,15 +14,18 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LoginFlowTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
 
-    @Before fun reset() = runBlocking<Unit> {
+    @Before
+    fun reset() = runBlocking<Unit> {
         val container = (compose.activity.application as WifApplication).container
         container.auth.signOut()
         container.store.update { DemoData() }
     }
 
-    @Test fun allProfilesCanEnterAndSignOut() {
+    @Test
+    fun allProfilesCanEnterAndSignOut() {
         listOf("Aluno", "Professor", "Coordenador", "Equipe CAE").forEach { profile ->
             compose.loginAs(profile)
             compose.onNodeWithText("Sair").assertIsDisplayed().performClick()

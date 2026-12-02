@@ -15,9 +15,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 
 fun ComposeContentTestRule.loginAs(profile: String) {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
-    if (Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission("com.example.wif", Manifest.permission.POST_NOTIFICATIONS)
+    if (Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission(
+        "com.example.wif",
+        Manifest.permission.POST_NOTIFICATIONS
+    )
     (instrumentation.targetContext.applicationContext as WifApplication).container.notifications.refresh()
-    val registration = when (profile) { "Aluno" -> "SL3012456"; "Professor" -> "SL1023871"; "Coordenador" -> "SL1021456"; "Equipe CAE" -> "SL1000100"; else -> error("Perfil de teste inválido") }
+    val registration = when (profile) {
+        "Aluno" -> "SL3012456"; "Professor" -> "SL1023871"; "Coordenador" -> "SL1021456"; "Equipe CAE" -> "SL1000100"; else -> error(
+            "Perfil de teste inválido"
+        )
+    }
     submitDemoLogin(registration)
     waitUntil(30000) { onAllNodesWithText("Sair").fetchSemanticsNodes().isNotEmpty() }
 }
@@ -28,5 +35,6 @@ internal fun ComposeContentTestRule.submitDemoLogin(registration: String) {
     onNodeWithTag("login-password").performImeAction()
     androidx.test.espresso.Espresso.closeSoftKeyboard()
     waitForIdle()
-    onNodeWithText("Entrar").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
+    onNodeWithText("Entrar").performScrollTo()
+        .performSemanticsAction(SemanticsActions.OnClick) { it() }
 }
