@@ -3,6 +3,7 @@ package com.example.wif.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,123 +61,126 @@ fun LoginScreen( errorMessage: String?, onLoginSubmit: (prontuario: String, pass
 
     val scrollState = rememberScrollState()
 
-    Column( modifier = Modifier.fillMaxSize().background(WifColors.IfspGreenDark).verticalScroll(scrollState) ) {
-        // Cabeçalho institucional IFSP Campus Salto
-        Column( modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp) ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                WarnifLogo(Modifier.size(60.dp))
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text( text = "WarnIF", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, letterSpacing = 1.sp )
-                    Text( text = "IFSP • CAMPUS SALTO", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.85f), letterSpacing = 1.5.sp )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            Text( text = "Sua rotina acadêmica,\nmais simples.", fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text( text = "Avisos, turmas e sua vida acadêmica em um só lugar.", fontSize = 14.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.9f) )
-        }
-
-        // Card de acesso branco
-        Surface( color = WifColors.Surface, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), modifier = Modifier.fillMaxWidth().weight(1f, fill = false) ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(WifColors.Surface)) {
+        val viewportHeight = maxHeight
+        Column(modifier = Modifier.fillMaxWidth().verticalScroll(scrollState).heightIn(min = viewportHeight).background(WifColors.IfspGreenDark)) {
+            // Cabeçalho institucional IFSP Campus Salto
             Column( modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp) ) {
-                Text( text = "Acesse sua conta", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text( text = "Entre com seu prontuário e sua senha do WarnIF.", fontSize = 14.sp, color = WifColors.TextSecondary )
-                Spacer(Modifier.height(16.dp))
-                Spacer(Modifier.height(12.dp))
-                LgpdNoticeBanner(text = "Use sua conta local do WarnIF. Este acesso ainda não está conectado ao SUAP.", isWarning = true)
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                Text( text = "Prontuário", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WifColors.TextPrimary )
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = prontuario,
-                    onValueChange = {
-                        prontuario = it.take(12)
-                        localValidationError = null
-                        onClearError()
-                    },
-                    placeholder = { Text("Ex.: SL1234567", color = WifColors.TextMuted) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Next ),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = WifColors.IfspGreen, unfocusedBorderColor = WifColors.CardBorder ),
-                    modifier = Modifier.fillMaxWidth().testTag("login-registration")
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text( text = "Senha", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WifColors.TextPrimary )
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = {
-                        password = it.take(128)
-                        localValidationError = null
-                        onClearError()
-                    },
-                    placeholder = { Text("Digite sua senha do WarnIF", color = WifColors.TextMuted) },
-                    singleLine = true,
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon( imageVector = if (passwordVisible) WifIcons.EyeOff else WifIcons.Eye, contentDescription = "Alternar visibilidade da senha", tint = WifColors.TextSecondary, modifier = Modifier.size(20.dp) )
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = WifColors.IfspGreen, unfocusedBorderColor = WifColors.CardBorder ),
-                    modifier = Modifier.fillMaxWidth().testTag("login-password")
-                )
-
-                Row( modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End ) {
-                    Text(
-                        text = "Esqueci minha senha",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = WifColors.IfspGreen,
-                        modifier = Modifier.heightIn(min = 48.dp).clickable { showForgotDialog = true }.padding(vertical = 14.dp)
-                    )
-                }
-
-                val activeError = localValidationError ?: errorMessage
-                if (!activeError.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Surface( color = WifColors.DangerBg, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth() ) {
-                        Text( text = activeError, color = WifColors.DangerText, fontSize = 13.sp, modifier = Modifier.padding(12.dp) )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WarnifLogo(Modifier.size(60.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text( text = "WarnIF", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, letterSpacing = 1.sp )
+                        Text( text = "IFSP • CAMPUS SALTO", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.85f), letterSpacing = 1.5.sp )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
-                Button(
-                    onClick = {
-                        when {
-                            !SuapCredentialsValidator.isValidProntuario(prontuario) -> {
-                                localValidationError =
-                                    "Informe um prontuário válido (ex.: SL3012456)."
+                Text( text = "Sua rotina acadêmica,\nmais simples.", fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text( text = "Avisos, turmas e sua vida acadêmica em um só lugar.", fontSize = 14.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.9f) )
+            }
+
+            // Card de acesso branco
+            Surface( color = WifColors.Surface, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), modifier = Modifier.fillMaxWidth().weight(1f) ) {
+                Column( modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp) ) {
+                    Text( text = "Acesse sua conta", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text( text = "Entre com seu prontuário e sua senha do WarnIF.", fontSize = 14.sp, color = WifColors.TextSecondary )
+                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp))
+                    LgpdNoticeBanner(text = "Use sua conta local do WarnIF. Este acesso ainda não está conectado ao SUAP.", isWarning = true)
+
+                    Spacer(modifier = Modifier.height(22.dp))
+
+                    Text( text = "Prontuário", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WifColors.TextPrimary )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = prontuario,
+                        onValueChange = {
+                            prontuario = it.take(12)
+                            localValidationError = null
+                            onClearError()
+                        },
+                        placeholder = { Text("Ex.: SL1234567", color = WifColors.TextMuted) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions( capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Next ),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = WifColors.IfspGreen, unfocusedBorderColor = WifColors.CardBorder ),
+                        modifier = Modifier.fillMaxWidth().testTag("login-registration")
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text( text = "Senha", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WifColors.TextPrimary )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it.take(128)
+                            localValidationError = null
+                            onClearError()
+                        },
+                        placeholder = { Text("Digite sua senha do WarnIF", color = WifColors.TextMuted) },
+                        singleLine = true,
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon( imageVector = if (passwordVisible) WifIcons.EyeOff else WifIcons.Eye, contentDescription = "Alternar visibilidade da senha", tint = WifColors.TextSecondary, modifier = Modifier.size(20.dp) )
                             }
-                            password.length !in 8..128 -> {
-                                localValidationError =
-                                    "A senha deve ter de 8 a 128 caracteres."
-                            }
-                            else -> { val submitted = password; password = ""; onLoginSubmit(prontuario, submitted) }
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors( focusedBorderColor = WifColors.IfspGreen, unfocusedBorderColor = WifColors.CardBorder ),
+                        modifier = Modifier.fillMaxWidth().testTag("login-password")
+                    )
+
+                    Row( modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End ) {
+                        Text(
+                            text = "Esqueci minha senha",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = WifColors.IfspGreen,
+                            modifier = Modifier.heightIn(min = 48.dp).clickable { showForgotDialog = true }.padding(vertical = 14.dp)
+                        )
+                    }
+
+                    val activeError = localValidationError ?: errorMessage
+                    if (!activeError.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Surface( color = WifColors.DangerBg, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth() ) {
+                            Text( text = activeError, color = WifColors.DangerText, fontSize = 13.sp, modifier = Modifier.padding(12.dp) )
                         }
-                    },
-                    colors = ButtonDefaults.buttonColors( containerColor = WifColors.IfspGreen, contentColor = Color.White ),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                ) {
-                    Text( text = "Entrar", fontSize = 15.sp, fontWeight = FontWeight.SemiBold )
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Button(
+                        onClick = {
+                            when {
+                                !SuapCredentialsValidator.isValidProntuario(prontuario) -> {
+                                    localValidationError =
+                                        "Informe um prontuário válido (ex.: SL3012456)."
+                                }
+                                password.length !in 8..128 -> {
+                                    localValidationError =
+                                        "A senha deve ter de 8 a 128 caracteres."
+                                }
+                                else -> { val submitted = password; password = ""; onLoginSubmit(prontuario, submitted) }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors( containerColor = WifColors.IfspGreen, contentColor = Color.White ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                    ) {
+                        Text( text = "Entrar", fontSize = 15.sp, fontWeight = FontWeight.SemiBold )
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Text("Dados fictícios armazenados somente neste dispositivo.", fontSize = 12.sp, color = WifColors.TextSecondary)
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Text("Dados fictícios armazenados somente neste dispositivo.", fontSize = 12.sp, color = WifColors.TextSecondary)
             }
         }
     }
