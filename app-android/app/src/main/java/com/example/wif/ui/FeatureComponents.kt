@@ -32,11 +32,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import br.edu.ifsp.salto.wif.ui.components.ClickableRowArrow
-import br.edu.ifsp.salto.wif.ui.components.StatusPill
-import br.edu.ifsp.salto.wif.ui.components.WifIcons
-import br.edu.ifsp.salto.wif.ui.components.WifTopBar
-import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import com.example.wif.ui.components.ClickableRowArrow
+import com.example.wif.ui.components.StatusPill
+import com.example.wif.ui.components.WifIcons
+import com.example.wif.ui.components.WifTopBar
+import com.example.wif.ui.theme.WifColors
 
 @Composable
 fun FeaturePage(title: String, eyebrow: String, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {

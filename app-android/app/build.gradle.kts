@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -41,7 +42,8 @@ dependencies {
     implementation(libs.bouncycastle)
     constraints { implementation(libs.androidx.graphics.path) { because("Compatibilidade das bibliotecas nativas com páginas de memória de 16 KB.") } }
     implementation(libs.androidx.compose.icons)
-    implementation(libs.androidx.datastore)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -61,3 +63,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }

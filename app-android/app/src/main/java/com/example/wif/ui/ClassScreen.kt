@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import br.edu.ifsp.salto.wif.ui.components.KpiStatCard
-import br.edu.ifsp.salto.wif.ui.components.StatusPill
-import br.edu.ifsp.salto.wif.ui.components.WifIcons
-import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import com.example.wif.ui.components.KpiStatCard
+import com.example.wif.ui.components.StatusPill
+import com.example.wif.ui.components.WifIcons
+import com.example.wif.ui.theme.WifColors
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -21,9 +21,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import br.edu.ifsp.salto.wif.domain.model.TurmaStatus
-import br.edu.ifsp.salto.wif.ui.screens.TurmaFormScreen
-import br.edu.ifsp.salto.wif.ui.screens.TurmasListScreen
+import com.example.wif.domain.model.TurmaStatus
+import com.example.wif.ui.screens.TurmaFormScreen
+import com.example.wif.ui.screens.TurmasListScreen
 import com.example.wif.domain.ClassState
 import com.example.wif.domain.Role
 import com.example.wif.domain.SchoolClass

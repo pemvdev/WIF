@@ -60,7 +60,7 @@ fun WifApp(viewModel: AppViewModel) {
 
 @Composable
 private fun LoginScreen(viewModel: AppViewModel) {
-    br.edu.ifsp.salto.wif.ui.screens.LoginScreen(errorMessage = null, onLoginSubmit = { registration, password -> viewModel.execute { viewModel.container.auth.login(registration, password) } }, onClearError = {})
+    com.example.wif.ui.screens.LoginScreen(errorMessage = null, onLoginSubmit = { registration, password -> viewModel.execute { viewModel.container.auth.login(registration, password) } }, onClearError = {})
 }
 
 @Composable
@@ -89,9 +89,9 @@ fun HomeScreen(user: User, viewModel: AppViewModel) {
                 else -> ProfileScreen(user, viewModel)
             }
         }
-        androidx.compose.material3.NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), tonalElevation = 0.dp, containerColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.Surface) {
+        androidx.compose.material3.NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), tonalElevation = 0.dp, containerColor = com.example.wif.ui.theme.WifColors.Surface) {
             tabs.forEach { item ->
-                NavigationBarItem(selected = tab == item, onClick = { tab = item; inspectTeacher = null; inspectClass = null }, icon = { IconForTab(item) }, label = { Text(item, style = MaterialTheme.typography.labelMedium) }, colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreenSoft, selectedIconColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen, selectedTextColor = br.edu.ifsp.salto.wif.ui.theme.WifColors.IfspGreen))
+                NavigationBarItem(selected = tab == item, onClick = { tab = item; inspectTeacher = null; inspectClass = null }, icon = { IconForTab(item) }, label = { Text(item, style = MaterialTheme.typography.labelMedium) }, colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = com.example.wif.ui.theme.WifColors.IfspGreenSoft, selectedIconColor = com.example.wif.ui.theme.WifColors.IfspGreen, selectedTextColor = com.example.wif.ui.theme.WifColors.IfspGreen))
             }
         }
     }
@@ -100,5 +100,5 @@ fun HomeScreen(user: User, viewModel: AppViewModel) {
 @Composable
 fun ProfileScreen(user: User, viewModel: AppViewModel) {
     val data by viewModel.data.collectAsStateWithLifecycle()
-    br.edu.ifsp.salto.wif.ui.screens.ProfileScreen(currentUser = user.withClassInfo(data.classes), onSyncClick = { viewModel.execute { throw DomainException("Integração SUAP e web pendente. Os dados são fictícios e locais.") } }, onLogoutClick = { viewModel.execute { viewModel.container.auth.signOut() } }, notificationContent = { TextButton(onClick = viewModel.container.notifications::openSettings) { Text("Configurar notificações do aparelho") } })
+    com.example.wif.ui.screens.ProfileScreen(currentUser = user.withClassInfo(data.classes), onSyncClick = { viewModel.execute { throw DomainException("Integração SUAP e web pendente. Os dados são fictícios e locais.") } }, onLogoutClick = { viewModel.execute { viewModel.container.auth.signOut() } }, notificationContent = { TextButton(onClick = viewModel.container.notifications::openSettings) { Text("Configurar notificações do aparelho") } })
 }

@@ -5,7 +5,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import br.edu.ifsp.salto.wif.ui.components.WifIcons
+import com.example.wif.ui.components.WifIcons
 
 @Composable
 fun IconForTab(tab: String) {

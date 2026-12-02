@@ -15,8 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import br.edu.ifsp.salto.wif.ui.screens.NoticeDetailScreen
-import br.edu.ifsp.salto.wif.ui.screens.NoticesFeedScreen
+import com.example.wif.ui.screens.NoticeDetailScreen
+import com.example.wif.ui.screens.NoticesFeedScreen
 import com.example.wif.domain.Role
 import com.example.wif.domain.User
 import com.example.wif.domain.canReadNotice

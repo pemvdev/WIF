@@ -2,7 +2,7 @@ package com.example.wif
 
 import android.content.Context
 import com.example.wif.data.AndroidNoticeNotifications
-import com.example.wif.data.LocalDemoStore
+import com.example.wif.data.RoomDemoStore
 import com.example.wif.data.LocalPdfStorage
 import com.example.wif.data.Pbkdf2PasswordHasher
 import com.example.wif.domain.AuthRepository
@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class AppContainer(context: Context) {
-    val store: DemoStore = LocalDemoStore(context.applicationContext)
+    val store: DemoStore = RoomDemoStore(context.applicationContext)
     private val passwordHasher: PasswordHasher = Pbkdf2PasswordHasher()
     val auth: AuthRepository = LocalAuthRepository(store, passwordHasher)
     val pdfStorage: PdfStorage = LocalPdfStorage(context.applicationContext)

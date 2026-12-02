@@ -1,9 +1,9 @@
 package com.example.wif.ui
 
-import br.edu.ifsp.salto.wif.domain.java.SuapCredentialsValidator
-import br.edu.ifsp.salto.wif.domain.model.UserRole
-import br.edu.ifsp.salto.wif.domain.model.UserStatus
-import br.edu.ifsp.salto.wif.domain.model.WifUser
+import com.example.wif.domain.java.SuapCredentialsValidator
+import com.example.wif.domain.model.UserRole
+import com.example.wif.domain.model.UserStatus
+import com.example.wif.domain.model.WifUser
 import com.example.wif.domain.Role
 import com.example.wif.domain.User
 

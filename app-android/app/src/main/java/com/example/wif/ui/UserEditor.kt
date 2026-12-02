@@ -1,8 +1,8 @@
 package com.example.wif.ui
 
 import androidx.compose.material3.MaterialTheme
-import br.edu.ifsp.salto.wif.ui.components.WifIcons
-import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import com.example.wif.ui.components.WifIcons
+import com.example.wif.ui.theme.WifColors
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import br.edu.ifsp.salto.wif.ui.components.WifDropdownField
+import com.example.wif.ui.components.WifDropdownField
 import com.example.wif.domain.Role
 import com.example.wif.domain.SchoolClass
 import com.example.wif.domain.User

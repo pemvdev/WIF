@@ -1,8 +1,8 @@
 package com.example.wif.ui
 
-import br.edu.ifsp.salto.wif.domain.model.Notice as PresentationNotice
-import br.edu.ifsp.salto.wif.domain.model.NoticeCategory as PresentationCategory
-import br.edu.ifsp.salto.wif.domain.model.NoticeStatus
+import com.example.wif.domain.model.Notice as PresentationNotice
+import com.example.wif.domain.model.NoticeCategory as PresentationCategory
+import com.example.wif.domain.model.NoticeStatus
 import com.example.wif.domain.DemoData
 import com.example.wif.domain.Notice
 import com.example.wif.domain.NoticeCategory

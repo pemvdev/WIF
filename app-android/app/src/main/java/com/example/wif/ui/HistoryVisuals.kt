@@ -24,10 +24,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import br.edu.ifsp.salto.wif.ui.components.ClickableRowArrow
-import br.edu.ifsp.salto.wif.ui.components.StatusPill
-import br.edu.ifsp.salto.wif.ui.components.WifIcons
-import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import com.example.wif.ui.components.ClickableRowArrow
+import com.example.wif.ui.components.StatusPill
+import com.example.wif.ui.components.WifIcons
+import com.example.wif.ui.theme.WifColors
 import com.example.wif.domain.Notice
 import com.example.wif.domain.NoticeEvent
 import com.example.wif.domain.TeacherNoticeHistory

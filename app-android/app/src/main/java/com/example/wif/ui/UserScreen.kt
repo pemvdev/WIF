@@ -9,9 +9,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import br.edu.ifsp.salto.wif.ui.components.WifIcons
-import br.edu.ifsp.salto.wif.ui.components.StatusPill
-import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import com.example.wif.ui.components.WifIcons
+import com.example.wif.ui.components.StatusPill
+import com.example.wif.ui.theme.WifColors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,7 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import br.edu.ifsp.salto.wif.ui.screens.UserManagementScreen
+import com.example.wif.ui.screens.UserManagementScreen
 import com.example.wif.domain.Role
 import com.example.wif.domain.User
 import com.example.wif.domain.courses

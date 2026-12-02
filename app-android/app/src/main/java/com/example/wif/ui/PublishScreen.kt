@@ -8,10 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import br.edu.ifsp.salto.wif.domain.model.Notice as PresentationNotice
-import br.edu.ifsp.salto.wif.domain.model.NoticeStatus
-import br.edu.ifsp.salto.wif.ui.screens.ProfessorHomeScreen
-import br.edu.ifsp.salto.wif.ui.screens.PublishNoticeScreen
+import com.example.wif.domain.model.Notice as PresentationNotice
+import com.example.wif.domain.model.NoticeStatus
+import com.example.wif.ui.screens.ProfessorHomeScreen
+import com.example.wif.ui.screens.PublishNoticeScreen
 import com.example.wif.domain.NoticeInput
 import com.example.wif.domain.Role
 import com.example.wif.domain.User

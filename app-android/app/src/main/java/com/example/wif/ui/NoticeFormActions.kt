@@ -1,7 +1,7 @@
 package com.example.wif.ui
 
-import br.edu.ifsp.salto.wif.domain.model.Notice
-import br.edu.ifsp.salto.wif.domain.model.NoticeStatus
+import com.example.wif.domain.model.Notice
+import com.example.wif.domain.model.NoticeStatus
 import com.example.wif.AppContainer
 import com.example.wif.domain.NoticeEvent
 import com.example.wif.domain.NoticeInput

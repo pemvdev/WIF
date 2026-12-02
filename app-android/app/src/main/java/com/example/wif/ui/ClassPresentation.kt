@@ -1,7 +1,7 @@
 package com.example.wif.ui
 
-import br.edu.ifsp.salto.wif.domain.model.Turma
-import br.edu.ifsp.salto.wif.domain.model.TurmaStatus
+import com.example.wif.domain.model.Turma
+import com.example.wif.domain.model.TurmaStatus
 import com.example.wif.domain.SchoolClass
 import com.example.wif.domain.User
 import com.example.wif.domain.Role

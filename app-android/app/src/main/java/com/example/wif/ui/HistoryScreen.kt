@@ -9,9 +9,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import br.edu.ifsp.salto.wif.ui.components.WifIcons
-import br.edu.ifsp.salto.wif.ui.components.StatusPill
-import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import com.example.wif.ui.components.WifIcons
+import com.example.wif.ui.components.StatusPill
+import com.example.wif.ui.theme.WifColors
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -26,8 +26,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import br.edu.ifsp.salto.wif.ui.components.WifDropdownField
-import br.edu.ifsp.salto.wif.ui.screens.PublishNoticeScreen
+import com.example.wif.ui.components.WifDropdownField
+import com.example.wif.ui.screens.PublishNoticeScreen
 import com.example.wif.domain.targets
 import com.example.wif.domain.Role
 import com.example.wif.domain.User
