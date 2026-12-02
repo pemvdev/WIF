@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import com.example.wif.domain.DemoData
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -68,6 +69,7 @@ class DesignExperienceTest {
         compose.loginAs("Coordenador")
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Buscar turma"))
         compose.onNodeWithText("Buscar turma").performTextInput("turma inexistente")
+        closeSoftKeyboard()
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Nenhuma turma encontrada"))
         compose.onNodeWithText("Limpar busca e filtros").performClick()
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("ADS 2024"))

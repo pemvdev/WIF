@@ -18,11 +18,15 @@ fun ComposeContentTestRule.loginAs(profile: String) {
     if (Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission("com.example.wif", Manifest.permission.POST_NOTIFICATIONS)
     (instrumentation.targetContext.applicationContext as WifApplication).container.notifications.refresh()
     val registration = when (profile) { "Aluno" -> "SL3012456"; "Professor" -> "SL1023871"; "Coordenador" -> "SL1021456"; "Equipe CAE" -> "SL1000100"; else -> error("Perfil de teste inválido") }
+    submitDemoLogin(registration)
+    waitUntil(30000) { onAllNodesWithText("Sair").fetchSemanticsNodes().isNotEmpty() }
+}
+
+internal fun ComposeContentTestRule.submitDemoLogin(registration: String) {
     onNodeWithTag("login-registration").performScrollTo().performTextInput(registration)
     onNodeWithTag("login-password").performScrollTo().performTextInput("ifsp2026")
     onNodeWithTag("login-password").performImeAction()
     androidx.test.espresso.Espresso.closeSoftKeyboard()
     waitForIdle()
     onNodeWithText("Entrar").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
-    waitUntil(30000) { onAllNodesWithText("Sair").fetchSemanticsNodes().isNotEmpty() }
 }

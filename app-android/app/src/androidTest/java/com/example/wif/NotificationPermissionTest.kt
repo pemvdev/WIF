@@ -8,11 +8,7 @@ import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.core.content.ContextCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.wif.domain.DemoData
@@ -34,9 +30,7 @@ class NotificationPermissionTest {
         runBlocking { container.auth.signOut(); container.store.update { DemoData() } }
         compose.activity.getSharedPreferences("notification-settings", Context.MODE_PRIVATE).edit().clear().commit()
         container.notifications.refresh()
-        compose.onNodeWithTag("login-registration").performScrollTo().performTextInput("SL3012456")
-        compose.onNodeWithTag("login-password").performScrollTo().performTextInput("ifsp2026")
-        compose.onNodeWithText("Entrar").performScrollTo().performClick()
+        compose.submitDemoLogin("SL3012456")
         var deny: AccessibilityNodeInfo? = null
         compose.waitUntil(30000) {
             val root = instrumentation.uiAutomation.rootInActiveWindow
