@@ -2,10 +2,13 @@ package com.example.wif.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,15 +21,17 @@ import com.example.wif.domain.Role
 import com.example.wif.domain.User
 import com.example.wif.domain.canReadNotice
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoticeHub(user: User, viewModel: AppViewModel) {
-    if (user.role == Role.TEACHER) PublishScreen(user, viewModel) else NoticeScreen(user, viewModel)
+fun NoticeHub(user: User, viewModel: AppViewModel, initialNoticeId: String? = null, onNotificationHandled: () -> Unit = {}) {
+    if (user.role == Role.TEACHER) PublishScreen(user, viewModel) else NoticeScreen(user, viewModel, initialNoticeId = initialNoticeId, onNotificationHandled = onNotificationHandled)
 }
 
 @Composable
-fun NoticeScreen(user: User, viewModel: AppViewModel, onPublish: (String?) -> Unit = {}) {
+fun NoticeScreen(user: User, viewModel: AppViewModel, onPublish: (String?) -> Unit = {}, initialNoticeId: String? = null, onNotificationHandled: () -> Unit = {}) {
     val data by viewModel.data.collectAsStateWithLifecycle()
     var selectedId by rememberSaveable(user.id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(initialNoticeId) { if (initialNoticeId != null) { selectedId = initialNoticeId; onNotificationHandled() } }
     val visible = data.notices.filter { canReadNotice(user, it, data.classes) }.sortedByDescending { it.publishedAt }
     val selected = visible.firstOrNull { it.id == selectedId }
     BackHandler(selectedId != null) { selectedId = null }

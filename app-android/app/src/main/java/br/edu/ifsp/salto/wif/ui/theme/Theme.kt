@@ -1,29 +1,32 @@
 package br.edu.ifsp.salto.wif.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.edu.ifsp.salto.wif.domain.model.NoticeCategory
 
 object WifColors {
-    val IfspGreen = Color(0xFF1B7D44)
-    val IfspGreenDark = Color(0xFF136034)
-    val IfspGreenSoft = Color(0xFFE8F5ED)
-    val IfspGreenBorder = Color(0xFFC5E3D0)
+    val IfspGreen = Color(0xFF176B45)
+    val IfspGreenDark = Color(0xFF103E2D)
+    val IfspGreenSoft = Color(0xFFE7F2EB)
+    val IfspGreenBorder = Color(0xFFBED9C9)
 
-    val Background = Color(0xFFF6F8F7)
+    val Background = Color(0xFFF4F6F3)
     val Surface = Color(0xFFFFFFFF)
-    val SurfaceMuted = Color(0xFFF0F3F1)
-    val CardBorder = Color(0xFFE3E8E5)
+    val SurfaceMuted = Color(0xFFEDF1EC)
+    val CardBorder = Color(0xFFDCE4DC)
 
-    val TextPrimary = Color(0xFF14211A)
-    val TextSecondary = Color(0xFF5A6961)
-    val TextMuted = Color(0xFF7D8C84)
+    val TextPrimary = Color(0xFF172C23)
+    val TextSecondary = Color(0xFF52645A)
+    val TextMuted = Color(0xFF62756A)
 
     val AmberBg = Color(0xFFFEF3C7)
     val AmberText = Color(0xFFB45309)
@@ -52,64 +55,11 @@ fun NoticeCategory.badgeColors(): Pair<Color, Color> = when (this) {
     NoticeCategory.ACADEMICO -> WifColors.IfspGreenSoft to WifColors.IfspGreen
 }
 
-private val LightColorScheme = lightColorScheme(
-    primary = WifColors.IfspGreen,
-    onPrimary = Color.White,
-    primaryContainer = WifColors.IfspGreenSoft,
-    onPrimaryContainer = WifColors.IfspGreenDark,
-    secondary = WifColors.IfspGreenDark,
-    onSecondary = Color.White,
-    background = WifColors.Background,
-    onBackground = WifColors.TextPrimary,
-    surface = WifColors.Surface,
-    onSurface = WifColors.TextPrimary,
-    surfaceVariant = WifColors.SurfaceMuted,
-    onSurfaceVariant = WifColors.TextSecondary,
-    outline = WifColors.CardBorder,
-    error = WifColors.DangerText
-)
+private val LightColorScheme = lightColorScheme( primary = WifColors.IfspGreen, onPrimary = Color.White, primaryContainer = WifColors.IfspGreenSoft, onPrimaryContainer = WifColors.IfspGreenDark, secondary = WifColors.IfspGreenDark, onSecondary = Color.White, background = WifColors.Background, onBackground = WifColors.TextPrimary, surface = WifColors.Surface, onSurface = WifColors.TextPrimary, surfaceVariant = WifColors.SurfaceMuted, onSurfaceVariant = WifColors.TextSecondary, outline = WifColors.CardBorder, error = WifColors.DangerText )
 
-private val WifTypography = Typography(
-    headlineMedium = TextStyle(
-        fontSize = 24.sp,
-        fontWeight = FontWeight.Bold,
-        color = WifColors.TextPrimary
-    ),
-    titleLarge = TextStyle(
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
-        color = WifColors.TextPrimary
-    ),
-    titleMedium = TextStyle(
-        fontSize = 16.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = WifColors.TextPrimary
-    ),
-    bodyLarge = TextStyle(
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
-        color = WifColors.TextPrimary
-    ),
-    bodyMedium = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        color = WifColors.TextSecondary
-    ),
-    labelMedium = TextStyle(
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold
-    ),
-    labelSmall = TextStyle(
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Medium
-    )
-)
+private val WifTypography = Typography( headlineMedium = TextStyle( fontSize = 24.sp, fontWeight = FontWeight.Bold ), titleLarge = TextStyle( fontSize = 20.sp, fontWeight = FontWeight.Bold ), titleMedium = TextStyle( fontSize = 16.sp, fontWeight = FontWeight.SemiBold ), bodyLarge = TextStyle( fontSize = 16.sp, lineHeight = 24.sp ), bodyMedium = TextStyle( fontSize = 14.sp, lineHeight = 22.sp ), labelMedium = TextStyle( fontSize = 12.sp, fontWeight = FontWeight.SemiBold ), labelSmall = TextStyle( fontSize = 12.sp, fontWeight = FontWeight.Medium ) )
 
 @Composable
 fun WifTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = LightColorScheme,
-        typography = WifTypography,
-        content = content
-    )
+    MaterialTheme( colorScheme = LightColorScheme, typography = WifTypography, shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(28.dp)), content = content )
 }

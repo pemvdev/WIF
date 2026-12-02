@@ -1,5 +1,7 @@
 package com.example.wif.domain
 
+import com.example.wif.data.Pbkdf2PasswordHasher
+
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -9,8 +11,8 @@ import org.junit.Test
 class ClassRepositoryTest {
     @Test fun coordinatorReadsOnlyAssignedClassesAndCannotWrite() = runBlocking<Unit> {
         val store = MemoryDemoStore()
-        val auth = DemoAuthRepository(store, true)
-        auth.enterDemo(Role.COORDINATOR)
+        val auth = LocalAuthRepository(store, Pbkdf2PasswordHasher())
+        auth.loginAs(Role.COORDINATOR)
         val repository = DemoClassRepository(store, auth)
         assertTrue(repository.list().all { it.courseId == "ADS" })
         assertThrows(DomainException::class.java) { runBlocking { repository.members("info2026") } }
@@ -19,17 +21,17 @@ class ClassRepositoryTest {
     }
     @Test fun onlyCaeMaintainsClasses() = runBlocking<Unit> {
         val store = MemoryDemoStore()
-        val auth = DemoAuthRepository(store, true)
+        val auth = LocalAuthRepository(store, Pbkdf2PasswordHasher())
         val repository = DemoClassRepository(store, auth)
         listOf(Role.STUDENT, Role.TEACHER, Role.COORDINATOR).forEach { role ->
-            auth.enterDemo(role)
+            auth.loginAs(role)
             assertThrows(DomainException::class.java) { runBlocking { repository.save(ClassFixtures.classes.first()) } }
         }
     }
     @Test fun closureRequiresStudentsResolvedAndArchivesTeacherLinks() = runBlocking<Unit> {
         val store = MemoryDemoStore()
-        val auth = DemoAuthRepository(store, true)
-        auth.enterDemo(Role.CAE)
+        val auth = LocalAuthRepository(store, Pbkdf2PasswordHasher())
+        auth.loginAs(Role.CAE)
         val repository = DemoClassRepository(store, auth)
         repository.save(ClassFixtures.classes.first().copy(id = "", name = "ADS Nova"))
         assertEquals(5, repository.list().size)

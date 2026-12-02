@@ -5,6 +5,21 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import br.edu.ifsp.salto.wif.ui.components.WifIcons
+import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import com.example.wif.ui.FeaturePage
+import com.example.wif.ui.RecordCard
+import com.example.wif.ui.SectionTitle
+import com.example.wif.ui.SelectionCard
+import com.example.wif.ui.IconTile
+import com.example.wif.ui.InfoNote
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -27,8 +42,6 @@ import br.edu.ifsp.salto.wif.domain.model.Turma
 import br.edu.ifsp.salto.wif.domain.model.WifUser
 import br.edu.ifsp.salto.wif.ui.components.WifDropdownField
 import com.example.wif.domain.NoticeEvent
-import com.example.wif.ui.Heading
-import com.example.wif.ui.Page
 
 @Composable
 fun PublishNoticeScreen(currentUser: WifUser, turmas: List<Turma>, editingNotice: Notice?, onBack: () -> Unit, onSaveNotice: (Notice) -> Unit, onDeleteNotice: (String, String) -> Unit, relatedNotices: List<Notice> = emptyList()) {
@@ -55,32 +68,47 @@ fun PublishNoticeScreen(currentUser: WifUser, turmas: List<Turma>, editingNotice
     fun submit(status: NoticeStatus) {
         onSaveNotice(Notice(id = editingNotice?.id.orEmpty(), title = title, message = message, category = editingNotice?.category ?: br.edu.ifsp.salto.wif.domain.model.NoticeCategory.ACADEMICO, authorId = currentUser.id, authorName = currentUser.name, authorRoleLabel = currentUser.role.displayName, targetTurmaId = targetIds.firstOrNull(), targetLabel = "", eventDateLabel = date.ifBlank { null }, eventTimeLabel = time.ifBlank { null }, attachmentUri = attachmentUri, attachmentName = attachmentName, notifyRecipients = notify, status = status, targetTurmaIds = targetIds.toSet(), event = event, replacesNoticeId = if (event == "MAKEUP") replacesId else null))
     }
-    Page {
-        TextButton(onClick = onBack) { Text("Voltar") }
-        Heading(if (editingNotice == null) "Novo aviso" else "Editar aviso", "Comunicados para suas turmas, sem grade horária ou curricular.")
-        Text("Turmas destinatárias")
-        turmas.forEach { turma -> Row {
-            Checkbox(turma.id in targetIds, { checked -> targetIds = if (checked) targetIds + turma.id else targetIds - turma.id; replacesId = null }, enabled = editingNotice?.status != NoticeStatus.PUBLICADO)
-            Text("${turma.name} • ${turma.course}")
-        } }
-        if (editingNotice?.status == NoticeStatus.PUBLICADO) Text("Os destinatários originais desta publicação são preservados.")
-        WifDropdownField("Tipo de registro *", NoticeEvent.valueOf(event).label, NoticeEvent.entries.map { it.name to it.label }, { event = it; replacesId = null })
-        OutlinedTextField(title, { title = it.take(120) }, label = { Text("Título *") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("Título *"))
-        OutlinedTextField(message, { message = it.take(5000) }, label = { Text("Mensagem *") }, minLines = 4, modifier = Modifier.fillMaxWidth().testTag("Mensagem *"))
-        OutlinedTextField(date, { date = it.take(10) }, label = { Text("Data • AAAA-MM-DD") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("notice-date"))
-        OutlinedTextField(time, { time = it.take(5) }, label = { Text("Horário • HH:mm") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("notice-time"))
-        if (event != "NONE") Text("Data e horário são obrigatórios. Esse registro entra no indicador declaratório baseado em avisos.")
-        if (event == "MAKEUP") {
-            val absences = relatedNotices.filter { it.event == "ABSENCE" && !it.cancelled && it.status == NoticeStatus.PUBLICADO && it.targetTurmaIds == targetIds.toSet() }
-            WifDropdownField("Falta que será reposta *", absences.firstOrNull { it.id == replacesId }?.title ?: "Selecione uma falta", absences.map { it.id to "${it.eventDateLabel} • ${it.title}" }, { replacesId = it })
+    FeaturePage(if (editingNotice == null) "Novo aviso" else "Editar aviso", "COMUNICADOS", onBack) {
+        RecordCard {
+            SectionTitle("Destinatários", targetIds.size, "Selecione as turmas que receberão o aviso.")
+            if (turmas.isEmpty()) InfoNote("Você precisa de uma turma ativa vinculada para publicar.")
+            turmas.forEach { turma -> SelectionCard(turma.name, turma.course, turma.id in targetIds, enabled = editingNotice?.status != NoticeStatus.PUBLICADO, onClick = { targetIds = if (turma.id in targetIds) targetIds - turma.id else targetIds + turma.id; replacesId = null }) { Checkbox(turma.id in targetIds, null, enabled = editingNotice?.status != NoticeStatus.PUBLICADO) } }
+            if (editingNotice?.status == NoticeStatus.PUBLICADO) InfoNote("Destinatários preservados desde a primeira publicação.")
         }
-        TextButton(onClick = { picker.launch(arrayOf("application/pdf")) }) { Text(attachmentName ?: "Adicionar PDF de até 10 MB") }
-        if (attachmentUri != null) TextButton(onClick = { attachmentUri = null; attachmentName = null }) { Text("Remover anexo") }
-        if (fileError != null) Text(fileError!!)
-        Row { Checkbox(notify, { notify = it }); Text("Gerar alerta local para os destinatários") }
+        RecordCard {
+            SectionTitle("Conteúdo do aviso", subtitle = "Escreva uma mensagem clara para suas turmas.")
+            WifDropdownField("Tipo de registro *", NoticeEvent.valueOf(event).label, NoticeEvent.entries.map { it.name to it.label }, { event = it; replacesId = null })
+            OutlinedTextField(title, { title = it.take(120) }, label = { Text("Título *") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("Título *"))
+            OutlinedTextField(message, { message = it.take(5000) }, label = { Text("Mensagem *") }, minLines = 4, modifier = Modifier.fillMaxWidth().testTag("Mensagem *"))
+        }
+        RecordCard {
+            SectionTitle("Data e horário", subtitle = if (event == "NONE") "Opcional para comunicados gerais." else "Obrigatórios para registrar a ocorrência.")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(date, { date = it.take(10) }, label = { Text("Data") }, placeholder = { Text("AAAA-MM-DD") }, singleLine = true, modifier = Modifier.weight(1f).testTag("notice-date"))
+                OutlinedTextField(time, { time = it.take(5) }, label = { Text("Horário") }, placeholder = { Text("HH:mm") }, singleLine = true, modifier = Modifier.weight(1f).testTag("notice-time"))
+            }
+            if (event == "MAKEUP") {
+                val absences = relatedNotices.filter { it.event == "ABSENCE" && !it.cancelled && it.status == NoticeStatus.PUBLICADO && it.targetTurmaIds == targetIds.toSet() }
+                WifDropdownField("Falta que será reposta *", absences.firstOrNull { it.id == replacesId }?.title ?: "Selecione uma falta", absences.map { it.id to "${it.eventDateLabel} • ${it.title}" }, { replacesId = it })
+            }
+            if (event != "NONE") InfoNote("Esse registro compõe o indicador declaratório do professor.")
+        }
+        RecordCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { IconTile(WifIcons.AttachFile); Column(Modifier.weight(1f)) { SectionTitle("Anexo"); Text(attachmentName ?: "PDF de até 10 MB", style = MaterialTheme.typography.bodyMedium, color = WifColors.TextSecondary) } }
+            OutlinedButton(onClick = { picker.launch(arrayOf("application/pdf")) }, modifier = Modifier.fillMaxWidth()) { Text(if (attachmentUri == null) "Adicionar PDF" else "Substituir PDF") }
+            if (attachmentUri != null) TextButton(onClick = { attachmentUri = null; attachmentName = null }) { Text("Remover anexo") }
+            if (fileError != null) Text(fileError!!, color = WifColors.DangerText)
+        }
+        RecordCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconTile(WifIcons.Bell)
+                Column(Modifier.weight(1f)) { Text("Notificar destinatários", style = MaterialTheme.typography.titleMedium); Text("Alerta local neste aparelho", style = MaterialTheme.typography.labelSmall, color = WifColors.TextSecondary) }
+                Switch(notify, { notify = it })
+            }
+        }
         Button(onClick = { submit(NoticeStatus.PUBLICADO) }, modifier = Modifier.fillMaxWidth()) { Text("Publicar aviso") }
-        if (editingNotice?.status != NoticeStatus.PUBLICADO) TextButton(onClick = { submit(NoticeStatus.RASCUNHO) }) { Text("Salvar como rascunho") }
-        if (editingNotice != null) TextButton(onClick = { cancelling = true }) { Text("Cancelar comunicado") }
+        if (editingNotice?.status != NoticeStatus.PUBLICADO) OutlinedButton(onClick = { submit(NoticeStatus.RASCUNHO) }, modifier = Modifier.fillMaxWidth()) { Text("Salvar como rascunho") }
+        if (editingNotice != null) TextButton(onClick = { cancelling = true }, modifier = Modifier.fillMaxWidth()) { Text("Cancelar comunicado", color = WifColors.DangerText) }
     }
     if (cancelling && editingNotice != null) AlertDialog(onDismissRequest = { cancelling = false }, title = { Text("Cancelar comunicado?") }, text = { OutlinedTextField(reason, { reason = it.take(500) }, label = { Text("Motivo do cancelamento") }) }, confirmButton = { TextButton(onClick = { onDeleteNotice(editingNotice.id, reason); cancelling = false }) { Text("Confirmar cancelamento") } }, dismissButton = { TextButton(onClick = { cancelling = false }) { Text("Voltar") } })
 }
