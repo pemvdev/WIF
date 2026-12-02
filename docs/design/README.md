@@ -1,5 +1,39 @@
 # Refinamento visual e de experiência do WarnIF
 
+## Revisão atual das telas de avisos
+
+As telas de turmas, histórico docente, vínculos e formulários agora seguem os cards brancos, bordas suaves, verde institucional e cabeçalhos da aplicação. O objetivo desta revisão é distinguir identidade, estado, conteúdo e ação sem depender de blocos longos de texto. As demais seções deste documento registram versões anteriores.
+
+| Área | Alteração | Motivo |
+| --- | --- | --- |
+| Detalhe da turma | Resumo com ícone, situação e ingresso; contadores de alunos/professores; avatares, prontuários e status em cards individuais | Facilitar a leitura dos participantes e destacar o acesso aos avisos do professor |
+| Histórico docente | Frequência em destaque com indicador circular quando há base, quatro indicadores numéricos e explicação em diálogo | Separar resultado e metodologia; ausência de registros continua sem percentual e sem barra indicando zero |
+| Filtros | Painel recolhível com turma, professor e período, mantendo o recorte atual visível | Priorizar os resultados e liberar espaço no celular |
+| Lista de avisos | Tipo em badge, data legível, título em destaque, autor e versão separados da ação | Tornar os comunicados fáceis de comparar e abrir |
+| Detalhe do aviso | Conteúdo principal em card, leitura com progresso, destinatários expansíveis e versões em cards próprios | Separar a mensagem da auditoria e mostrar a confirmação de leitura sem uma lista longa imediata |
+| Formulários | Grupos para identificação, acesso, cursos/turmas, conteúdo, data, anexo e notificação | Reduzir o esforço de preenchimento e evidenciar o que está selecionado |
+| Histórico de vínculos | Linha do tempo com motivo, data, vínculo anterior/novo, situação e responsável | Explicar transferências e alterações sem misturar todos os dados num parágrafo |
+
+### Organização do código e contratos
+
+`FeatureComponents.kt` reúne cabeçalho de página, títulos de seção, avatares, estados vazios, seleções e avisos auxiliares. `RecordCard.kt` usa explicitamente a superfície branca e a borda do WarnIF, evitando cartões que se confundem com o fundo. `HistoryVisuals.kt` concentra os indicadores e a apresentação dos comunicados, mantendo consultas e autorização no fluxo já existente.
+
+Os componentes são funções de apresentação: não criam serviços nem dependências no container. Os repositórios, a fórmula, as permissões, a persistência e as notificações permanecem com seus contratos atuais. `UserEditor` recebe um callback opcional `onHistoryClick`, com valor padrão, para colocar a ação de vínculos dentro do formulário; seu único consumidor foi atualizado. As datas dos comunicados são apresentadas como `DD/MM/AAAA`, sem alterar os valores ISO armazenados.
+
+Os testes existentes acompanham o botão de retorno do cabeçalho, o novo agrupamento visual do indicador e a abertura da metodologia e dos filtros. O preparo de login utiliza a ação semântica do botão após fechar o teclado para evitar cliques deslocados durante a animação da IME; o formulário e a autenticação reais continuam sendo exercitados. A revisão utiliza a branch e a PR #15 existentes, sem criar uma nova PR. As capturas abaixo registram a conferência desta revisão no emulador.
+
+| Participantes da turma | Histórico docente |
+| --- | --- |
+| ![Participantes com avatares, status e contadores](participantes-avisos.png) | ![Histórico com resumo, indicadores e filtros recolhíveis](historico-avisos.png) |
+
+Validação desta revisão: builds debug/release, 39 testes unitários e lint debug/release aprovados; a suíte Android reportou 15 cenários sem falhas (a solicitação nativa depende de iniciar sem permissão). Quatro cenários adicionais passaram com fonte do sistema em 130%, incluindo cadastro, edição de turma e consulta docente com metodologia/filtros. A escala original foi restaurada. Essa conferência não é uma certificação completa de acessibilidade.
+
+| Cadastro de usuário • fonte 130% | Edição de turma • fonte 130% |
+| --- | --- |
+| ![Formulário de usuário organizado em seções](formulario-usuario-130.png) | ![Formulário de turma organizado em seções](formulario-turma-130.png) |
+
+---
+
 Este documento registra a revisão visual original, anterior à troca para login local e alertas nativos. Para o comportamento atual, consulte [login e notificações](../login-notificacoes.md). As capturas históricas podem exibir a entrada de demonstração já removida.
 
 Esta revisão mantém os casos de uso da aplicação e organiza a interface em torno da identidade do IFSP e das tarefas de cada perfil. A implementação parte da branch completa `feat/consultar-historico-academico`; as PRs anteriores permanecem com seus autores e responsáveis.

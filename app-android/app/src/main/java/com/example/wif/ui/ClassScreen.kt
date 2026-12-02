@@ -1,9 +1,20 @@
 package com.example.wif.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import br.edu.ifsp.salto.wif.ui.components.KpiStatCard
+import br.edu.ifsp.salto.wif.ui.components.StatusPill
+import br.edu.ifsp.salto.wif.ui.components.WifIcons
+import br.edu.ifsp.salto.wif.ui.theme.WifColors
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,26 +49,50 @@ fun ClassScreen(user: User, viewModel: AppViewModel, onTeacherSelected: ((String
                 editingId = null
             }
         }
-    } else if (schoolClass != null) Page {
-        TextButton(onClick = { if (memberId != null) memberId = null else selectedId = null }) { Text("Voltar") }
-        Heading(schoolClass.name, "${courses[schoolClass.courseId]} • ${schoolClass.state.label}")
+    } else if (schoolClass != null) FeaturePage("Detalhes da turma", "TURMAS", { if (memberId != null) memberId = null else selectedId = null }) {
         val members = data.users.filter { schoolClass.id in it.classIds }
+        val teachers = members.filter { it.role == Role.TEACHER }
+        val students = members.filter { it.role == Role.STUDENT }
         val member = data.users.firstOrNull { it.id == memberId }
-        if (member != null) RecordCard { Heading(member.name, member.role.label); Text(member.registration); Text(member.courseIds.mapNotNull { courses[it] }.joinToString(" • ")) } else {
-            if (user.role == Role.CAE && schoolClass.state != ClassState.COMPLETED) Button(onClick = { editingId = schoolClass.id }) { Text("Editar turma") }
-            Heading("Professores")
-            if (members.none { it.role == Role.TEACHER }) Text("Nenhum professor vinculado.")
-            members.filter { it.role == Role.TEACHER }.forEach { teacher -> RecordCard {
-                Text(teacher.name)
-                Text(if (teacher.active) "Ativo" else "Inativo")
-                TextButton(onClick = { if (onTeacherSelected != null && (user.role != Role.TEACHER || teacher.id == user.id)) onTeacherSelected(teacher.id, schoolClass.id) else memberId = teacher.id }) { Text("Ver professor") }
+        if (member != null) {
+            PersonCard(member.name, member.registration, member.active)
+            RecordCard { SectionTitle("Vínculos atuais"); Text(member.role.label); Text(member.courseIds.mapNotNull { courses[it] }.joinToString(" • "), color = WifColors.TextSecondary) }
+        } else {
+            RecordCard {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(WifIcons.School)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(schoolClass.name, style = MaterialTheme.typography.headlineMedium)
+                        Text(courses[schoolClass.courseId].orEmpty(), style = MaterialTheme.typography.bodyMedium, color = WifColors.TextSecondary)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("${schoolClass.shift} • Ingresso ${schoolClass.entryYear}", style = MaterialTheme.typography.labelMedium, color = WifColors.TextSecondary)
+                    StatusPill(schoolClass.state.label, if (schoolClass.active) WifColors.IfspGreenSoft else WifColors.SurfaceMuted, if (schoolClass.active) WifColors.IfspGreen else WifColors.TextSecondary)
+                }
+                if (user.role == Role.CAE && schoolClass.state != ClassState.COMPLETED) Button(onClick = { editingId = schoolClass.id }, modifier = Modifier.fillMaxWidth()) { Text("Editar turma") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                KpiStatCard(students.size.toString(), "Alunos vinculados", Modifier.weight(1f))
+                KpiStatCard(teachers.size.toString(), "Professores", Modifier.weight(1f))
+            }
+            SectionTitle("Professores", teachers.size, "Consulte os comunicados de cada docente.")
+            if (teachers.isEmpty()) QuietState("Nenhum professor vinculado", "A CAE pode adicionar os vínculos no cadastro do professor.", WifIcons.Group)
+            teachers.forEach { teacher -> PersonCard(teacher.name, "Professor • ${teacher.registration}", teacher.active, "Ver professor") {
+                if (onTeacherSelected != null && (user.role != Role.TEACHER || teacher.id == user.id)) onTeacherSelected(teacher.id, schoolClass.id) else memberId = teacher.id
             } }
-            Heading("Alunos")
-            if (members.none { it.role == Role.STUDENT }) Text("Nenhum aluno vinculado.")
-            members.filter { it.role == Role.STUDENT }.forEach { student -> RecordCard { Text(student.name); Text(student.registration); Text(if (student.active) "Ativo" else "Inativo") } }
+            SectionTitle("Alunos", students.size)
+            if (students.isEmpty()) QuietState("Nenhum aluno vinculado", "Os alunos desta turma aparecerão aqui.", WifIcons.Group)
+            students.forEach { student -> PersonCard(student.name, student.registration, student.active) }
             if (user.role == Role.CAE || user.role == Role.COORDINATOR) {
                 val former = data.membershipChanges.filter { schoolClass.id in it.before?.classIds.orEmpty() && schoolClass.id !in it.after.classIds }.map { it.userId }.distinct()
-                if (former.isNotEmpty()) { Heading("Vínculos anteriores"); former.forEach { id -> val formerUser = data.users.firstOrNull { it.id == id }; if (formerUser != null && data.membershipChanges.any { it.userId == id && it.before?.role == Role.TEACHER }) TextButton(onClick = { if (onTeacherSelected != null) onTeacherSelected(id, schoolClass.id) else memberId = id }) { Text("Ver professor: ${formerUser.name}") } else Text(formerUser?.name ?: "Usuário arquivado") } }
+                if (former.isNotEmpty()) {
+                    SectionTitle("Vínculos anteriores", former.size)
+                    former.forEach { id ->
+                        val previous = data.users.firstOrNull { it.id == id }
+                        if (previous != null) PersonCard(previous.name, "Vínculo encerrado nesta turma", previous.active, if (data.membershipChanges.any { it.userId == id && it.before?.role == Role.TEACHER }) "Ver professor: ${previous.name}" else null) { if (onTeacherSelected != null) onTeacherSelected(id, schoolClass.id) else memberId = id }
+                    }
+                }
             }
         }
     } else TurmasListScreen(user.withClassInfo(data.classes), data.classes.filter { canViewClass(user, it) }.map { it.toPresentation(data.users) }, { editingId = "new" }, { selectedId = it.id })

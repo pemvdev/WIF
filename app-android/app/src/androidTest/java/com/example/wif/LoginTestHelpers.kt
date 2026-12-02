@@ -7,7 +7,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,6 +23,6 @@ fun ComposeContentTestRule.loginAs(profile: String) {
     onNodeWithTag("login-password").performImeAction()
     androidx.test.espresso.Espresso.closeSoftKeyboard()
     waitForIdle()
-    onNodeWithText("Entrar").performScrollTo().performClick()
+    onNodeWithText("Entrar").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
     waitUntil(30000) { onAllNodesWithText("Sair").fetchSemanticsNodes().isNotEmpty() }
 }

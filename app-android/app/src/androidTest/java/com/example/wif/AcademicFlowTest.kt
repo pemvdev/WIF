@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -61,11 +62,12 @@ class AcademicFlowTest {
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("ADS Teste"))
         compose.onNode(hasText("ADS Teste") and !hasSetTextAction()).performClick()
         compose.onNodeWithText("Editar turma").performScrollTo().performClick()
+        screenshot("formulario-turma")
         compose.onNodeWithText("Ativa").performScrollTo().performClick()
         compose.onNodeWithText("Inativa").performClick()
         compose.onNodeWithText("Salvar alterações").performScrollTo().performClick()
         dismissResult()
-        compose.onNodeWithText("Voltar").performClick()
+        compose.onNodeWithContentDescription("Voltar").performClick()
         compose.onNodeWithTag("classes-list").performScrollToNode(hasText("Inativa"))
         compose.onNodeWithText("Inativa").assertIsDisplayed()
     }
@@ -74,6 +76,7 @@ class AcademicFlowTest {
         login("Equipe CAE")
         screenshot("usuarios")
         compose.onNode(hasText("Cadastrar usuário") and hasClickAction()).performClick()
+        screenshot("formulario-usuario")
         compose.onNodeWithTag("Nome completo *").performScrollTo().performTextInput("Estudante de Teste")
         compose.onNodeWithTag("Prontuário SUAP *").performScrollTo().performTextInput("SL7654321")
         compose.onNodeWithTag("user-password").performScrollTo().performTextInput("SenhaTeste2026")
@@ -103,8 +106,15 @@ class AcademicFlowTest {
         compose.onNodeWithText("Mariana Oliveira").performScrollTo().assertIsDisplayed()
         screenshot("participantes-turma")
         compose.onNodeWithText("Ver professor").performScrollTo().performClick()
-        compose.onNodeWithText("Frequência por avisos: Sem registros").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("teacher-attendance").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Sem registros").assertIsDisplayed()
         screenshot("historico-docente")
+        compose.onNodeWithText("Como é calculado?").performScrollTo().performClick()
+        compose.onNodeWithText("Sobre o indicador").assertIsDisplayed()
+        compose.onNodeWithText("Entendi").performClick()
+        compose.onNodeWithText("Filtros").performScrollTo().performClick()
+        compose.onNodeWithText("Aplicar período").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Recolher").performScrollTo().performClick()
         compose.onNodeWithText("Aula de Banco de Dados transferida").performScrollTo().assertIsDisplayed()
     }
 }
