@@ -1,6 +1,17 @@
 package com.example.wif.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import br.edu.ifsp.salto.wif.ui.components.WifIcons
+import br.edu.ifsp.salto.wif.ui.components.StatusPill
+import br.edu.ifsp.salto.wif.ui.theme.WifColors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,25 +38,30 @@ fun UserScreen(actor: User, viewModel: AppViewModel) {
     var showLinks by rememberSaveable { mutableStateOf(false) }
     var pending by remember { mutableStateOf<Pair<User, String?>?>(null) }
     val editing = data.users.firstOrNull { it.id == editingId }
-    fun save(value: User, password: String?) { viewModel.execute("Usuário salvo.") { viewModel.container.users.save(value); editingId = null } }
+    fun save(value: User, password: String?) { viewModel.execute("Usuário salvo.") { viewModel.container.users.save(value, password); editingId = null } }
     BackHandler(editingId != null || showLinks) { if (showLinks) showLinks = false else editingId = null }
-    if (showLinks && editing != null) Page {
-        TextButton(onClick = { showLinks = false }) { Text("Voltar") }
-        Heading("Histórico de vínculos", editing.name)
+    if (showLinks && editing != null) FeaturePage("Histórico de vínculos", "GESTÃO DE PESSOAS", { showLinks = false }) {
+        PersonCard(editing.name, "${editing.registration} • ${editing.role.label}", editing.active)
         val changes = data.membershipChanges.filter { it.userId == editing.id }.sortedByDescending { it.changedAt }
-        if (changes.isEmpty()) Text("Nenhuma alteração de vínculo registrada.")
+        SectionTitle("Linha do tempo", changes.size)
+        if (changes.isEmpty()) QuietState("Nenhuma alteração registrada", "As próximas transferências e mudanças de vínculo aparecerão aqui.", WifIcons.Sync)
         changes.forEach { change -> RecordCard {
-            Text(SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(change.changedAt)))
-            Text(change.reason)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconTile(WifIcons.Sync)
+                Column(Modifier.weight(1f)) { Text(change.reason, style = MaterialTheme.typography.titleMedium); Text(SimpleDateFormat("dd/MM/yyyy • HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(change.changedAt)), style = MaterialTheme.typography.labelSmall, color = WifColors.TextSecondary) }
+            }
             fun labels(ids: Set<String>) = ids.map { id -> data.classes.firstOrNull { it.id == id }?.name ?: id }.joinToString().ifBlank { "Sem turma" }
-            Text("Antes: ${change.before?.let { labels(it.classIds) } ?: "Sem cadastro"}")
-            Text("Depois: ${labels(change.after.classIds)} • ${if (change.after.active) "Ativo" else "Inativo"}")
-            Text("Cursos: ${change.after.courseIds.mapNotNull { courses[it] }.joinToString()}")
-            Text("Responsável: ${data.users.firstOrNull { it.id == change.actorId }?.name ?: change.actorId}")
+            SectionTitle("Vínculo anterior")
+            Text(change.before?.let { labels(it.classIds) } ?: "Sem cadastro", style = MaterialTheme.typography.bodyMedium, color = WifColors.TextSecondary)
+            HorizontalDivider(color = WifColors.CardBorder)
+            SectionTitle("Novo vínculo")
+            Text(labels(change.after.classIds), style = MaterialTheme.typography.bodyLarge)
+            Text(change.after.courseIds.mapNotNull { courses[it] }.joinToString().ifBlank { "Abrangência de campus" }, style = MaterialTheme.typography.bodyMedium, color = WifColors.TextSecondary)
+            StatusPill(if (change.after.active) "Ativo" else "Inativo", if (change.after.active) WifColors.IfspGreenSoft else WifColors.SurfaceMuted, if (change.after.active) WifColors.IfspGreen else WifColors.TextSecondary)
+            HorizontalDivider(color = WifColors.CardBorder)
+            Text("Por ${data.users.firstOrNull { it.id == change.actorId }?.name ?: change.actorId}", style = MaterialTheme.typography.labelMedium, color = WifColors.TextSecondary)
         } }
-    } else if (editingId != null) androidx.compose.foundation.layout.Column {
-        if (editing != null) TextButton(onClick = { showLinks = true }) { Text("Histórico de vínculos") }
-        UserEditor(editing, data.classes, { editingId = null }) { value, password -> if (editing?.active == true && !value.active) pending = value to password else save(value, password) }
-    } else UserManagementScreen(actor.withClassInfo(data.classes), data.users.map { it.withClassInfo(data.classes) }, { editingId = "new" }, { editingId = it.id })
+    } else if (editingId != null) UserEditor(editing, data.classes, { editingId = null }, passwordEnabled = true, onHistoryClick = if (editing != null) ({ showLinks = true }) else null) { value, password -> if (editing?.active == true && !value.active) pending = value to password else save(value, password) }
+    else UserManagementScreen(actor.withClassInfo(data.classes), data.users.map { it.withClassInfo(data.classes) }, { editingId = "new" }, { editingId = it.id })
     if (pending != null) AlertDialog(onDismissRequest = { pending = null }, title = { Text("Inativar usuário?") }, text = { Text("O acesso será bloqueado e os vínculos anteriores serão preservados.") }, confirmButton = { TextButton(onClick = { val value = pending!!; pending = null; save(value.first, value.second) }) { Text("Confirmar inativação") } }, dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancelar") } })
 }
