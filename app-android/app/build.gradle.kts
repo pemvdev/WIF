@@ -21,9 +21,7 @@ android {
     }
 
     buildTypes {
-        debug { buildConfigField("boolean", "DEMO_MODE", "true") }
         release {
-            buildConfigField("boolean", "DEMO_MODE", "false")
             optimization {
                 enable = false
             }
@@ -40,6 +38,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.bouncycastle)
     constraints { implementation(libs.androidx.graphics.path) { because("Compatibilidade das bibliotecas nativas com páginas de memória de 16 KB.") } }
     implementation(libs.androidx.compose.icons)
     implementation(libs.androidx.datastore)
