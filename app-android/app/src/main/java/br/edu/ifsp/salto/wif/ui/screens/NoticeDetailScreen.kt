@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,15 +50,14 @@ import br.edu.ifsp.salto.wif.ui.theme.badgeColors
  */
 @Composable
 fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit, onMarkAsRead: (String) -> Unit, onEditNotice: (Notice) -> Unit, onOpenAttachment: (String) -> Unit ) {
-    val context = LocalContext.current
     val (badgeBg, badgeText) = notice.category.badgeColors()
     val canEdit = currentUser.id == notice.authorId && currentUser.role == UserRole.PROFESSOR && !notice.cancelled
 
     Column( modifier = Modifier.fillMaxSize().background(WifColors.Background) ) {
-        WifTopBar( subtitleTag = if (notice.targetTurmaId == null) "COMUNICADO DO CAMPUS" else "COMUNICADO DA TURMA", title = "Aviso", showBack = true, onBackClick = onBack, showBell = true )
+        WifTopBar( subtitleTag = if (notice.targetTurmaId == null) "COMUNICADO DO CAMPUS" else "COMUNICADO DA TURMA", title = "Aviso", showBack = true, onBackClick = onBack, showBell = false )
 
-        Column( modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp) ) {
-            Surface( color = WifColors.Surface, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth() ) {
+        Column( modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp) ) {
+            Surface( color = WifColors.Surface, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth() ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     StatusPill( text = notice.category.badgeText, backgroundColor = badgeBg, textColor = badgeText )
 
@@ -73,7 +72,7 @@ fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit
 
                     if (!notice.eventDateLabel.isNullOrBlank() || !notice.subjectName.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(16.dp))
-                        Surface( color = WifColors.IfspGreenSoft, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, WifColors.IfspGreenBorder), modifier = Modifier.fillMaxWidth() ) {
+                        Surface( color = WifColors.IfspGreenSoft, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, WifColors.IfspGreenBorder), modifier = Modifier.fillMaxWidth() ) {
                             Row( modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically ) {
                                 Box( modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color.White), contentAlignment = Alignment.Center ) {
                                     Icon( imageVector = WifIcons.Calendar, contentDescription = null, tint = WifColors.IfspGreen, modifier = Modifier.size(20.dp) )
@@ -120,7 +119,7 @@ fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit
                                         } else {
                                             "Anexo PDF"
                                         },
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         color = WifColors.TextSecondary
                                     )
                                 }
@@ -132,7 +131,7 @@ fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit
 
                     Surface( color = WifColors.SurfaceMuted, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth() ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text( text = "VISÍVEL PARA", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = WifColors.TextMuted, letterSpacing = 0.8.sp )
+                            Text( text = "VISÍVEL PARA", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WifColors.TextMuted, letterSpacing = 0.8.sp )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text( text = notice.targetLabel, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = WifColors.TextPrimary )
                         }
@@ -146,7 +145,7 @@ fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit
                     enabled = !notice.isReadByCurrentUser,
                     colors = ButtonDefaults.buttonColors( containerColor = WifColors.IfspGreen, disabledContainerColor = WifColors.IfspGreenSoft, contentColor = Color.White, disabledContentColor = WifColors.IfspGreen ),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                 ) {
                     Icon( imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp) )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -159,7 +158,7 @@ fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit
                     onClick = { onEditNotice(notice) },
                     border = BorderStroke(1.dp, WifColors.IfspGreenBorder),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                 ) {
                     Icon( imageVector = Icons.Default.Edit, contentDescription = null, tint = WifColors.IfspGreen, modifier = Modifier.size(18.dp) )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -167,7 +166,7 @@ fun NoticeDetailScreen( notice: Notice, currentUser: WifUser, onBack: () -> Unit
                 }
             }
 
-            Text( text = "Comunicado de demonstração • Sem sincronização web.", fontSize = 12.sp, color = WifColors.TextMuted, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp) )
+            Text( text = "Comunicado local • Sem sincronização entre aparelhos.", fontSize = 12.sp, color = WifColors.TextMuted, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp) )
         }
     }
 }

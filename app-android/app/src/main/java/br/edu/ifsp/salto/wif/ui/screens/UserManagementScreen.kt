@@ -5,12 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,17 +32,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.edu.ifsp.salto.wif.domain.model.UserRole
 import br.edu.ifsp.salto.wif.domain.model.UserStatus
 import br.edu.ifsp.salto.wif.domain.model.WifUser
+import br.edu.ifsp.salto.wif.ui.components.EmptyState
 import br.edu.ifsp.salto.wif.ui.components.FilterChipPill
 import br.edu.ifsp.salto.wif.ui.components.KpiStatCard
 import br.edu.ifsp.salto.wif.ui.components.LgpdNoticeBanner
@@ -60,8 +64,8 @@ private enum class UserFilter(val label: String) {
  */
 @Composable
 fun UserManagementScreen( currentUser: WifUser, users: List<WifUser>, onNewUserClick: () -> Unit, onEditUserClick: (WifUser) -> Unit, modifier: Modifier = Modifier ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedFilter by remember { mutableStateOf(UserFilter.TODOS) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedFilter by rememberSaveable { mutableStateOf(UserFilter.TODOS) }
 
     val activeCount = remember(users) { users.count { it.status == UserStatus.ATIVO } }
 
@@ -81,9 +85,9 @@ fun UserManagementScreen( currentUser: WifUser, users: List<WifUser>, onNewUserC
     }
 
     Column( modifier = modifier .fillMaxSize().background(WifColors.Background) ) {
-        WifTopBar( subtitleTag = currentUser.roleAndTurmaHeader, title = "Gestão de usuários", showBell = true )
+        WifTopBar( subtitleTag = currentUser.roleAndTurmaHeader, title = "Gestão de usuários", showBell = false )
 
-        LazyColumn( modifier = Modifier.fillMaxSize().testTag("users-list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp) ) {
+        LazyColumn( modifier = Modifier.fillMaxSize().testTag("users-list"), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp) ) {
             item {
                 Row( modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp) ) {
                     KpiStatCard( value = activeCount.toString().padStart(2, '0'), label = "Usuários ativos (local)", modifier = Modifier.weight(1f) )
@@ -92,7 +96,7 @@ fun UserManagementScreen( currentUser: WifUser, users: List<WifUser>, onNewUserC
             }
 
             item {
-                Button( onClick = onNewUserClick, colors = ButtonDefaults.buttonColors( containerColor = WifColors.IfspGreen, contentColor = Color.White ), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(48.dp) ) {
+                Button( onClick = onNewUserClick, colors = ButtonDefaults.buttonColors( containerColor = WifColors.IfspGreen, contentColor = Color.White ), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp) ) {
                     Icon( imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp) )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text( text = "Cadastrar usuário", fontSize = 15.sp, fontWeight = FontWeight.SemiBold )
@@ -108,7 +112,7 @@ fun UserManagementScreen( currentUser: WifUser, users: List<WifUser>, onNewUserC
             }
 
             item {
-                Row( horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth() ) {
+                FlowRow( horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth() ) {
                     UserFilter.entries.forEach { filter ->
                         FilterChipPill(
                             label = filter.label,
@@ -118,6 +122,8 @@ fun UserManagementScreen( currentUser: WifUser, users: List<WifUser>, onNewUserC
                     }
                 }
             }
+
+            if (filteredUsers.isEmpty()) item { EmptyState("Nenhum usuário encontrado", "Busque por nome ou prontuário ou revise o perfil selecionado.") { searchQuery = ""; selectedFilter = UserFilter.TODOS } }
 
             items(filteredUsers, key = { it.id }) { user ->
                 UserListCard(
@@ -136,8 +142,8 @@ fun UserManagementScreen( currentUser: WifUser, users: List<WifUser>, onNewUserC
 @Composable
 private fun UserListCard( user: WifUser, onEdit: () -> Unit ) {
     val isActive = user.status == UserStatus.ATIVO
-    Surface( color = WifColors.Surface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit) ) {
-        Row( modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween ) {
+    Surface( color = WifColors.Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, WifColors.CardBorder), modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit) ) {
+        Row( modifier = Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text( text = user.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = WifColors.TextPrimary )
                 Spacer(modifier = Modifier.height(3.dp))

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -20,7 +21,7 @@ class AppViewModel(val container: AppContainer) : ViewModel() {
     private val mutableBusy = MutableStateFlow(false)
     val busy = mutableBusy.asStateFlow()
     val session = container.auth.session
-    val data = container.store.data.catch { mutableMessage.value = "Não foi possível carregar os dados locais. Tente reabrir o aplicativo." }.stateIn(viewModelScope, SharingStarted.Eagerly, DemoData())
+    val data = container.store.data.map { it.copy(credentials = emptyList()) }.catch { mutableMessage.value = "Não foi possível carregar os dados locais. Tente reabrir o aplicativo." }.stateIn(viewModelScope, SharingStarted.Eagerly, DemoData(credentials = emptyList()))
 
     fun execute(success: String? = null, action: suspend () -> Unit) {
         if (mutableBusy.value) return

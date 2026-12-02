@@ -1,7 +1,17 @@
 package com.example.wif.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import br.edu.ifsp.salto.wif.ui.components.WifIcons
+import br.edu.ifsp.salto.wif.ui.components.StatusPill
+import br.edu.ifsp.salto.wif.ui.theme.WifColors
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -45,6 +55,8 @@ fun HistoryScreen(user: User, viewModel: AppViewModel, initialTeacherId: String?
     var teachers by remember { mutableStateOf(emptyList<User>()) }
     var report by remember { mutableStateOf<TeacherNoticeHistory?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    var showRecipients by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(data, classId, teacherId, dates) {
         try {
             teachers = viewModel.container.history.teachers(classId)
@@ -61,43 +73,81 @@ fun HistoryScreen(user: User, viewModel: AppViewModel, initialTeacherId: String?
         PublishNoticeScreen(user.withClassInfo(data.classes), data.classes.filter { canPublishTo(user, it.id, data.classes) }.map { it.toPresentation(data.users) }, editing.toPresentation(data, user), { editingId = null }, { value -> viewModel.execute("Aviso atualizado. Versão anterior preservada.") { viewModel.container.saveNoticeForm(value); editingId = null } }, { id, reason -> viewModel.execute("Aviso cancelado.") { viewModel.container.notices.delete(id, reason); editingId = null; selectedId = null } }, relatedNotices = data.notices.filter { it.authorId == user.id }.map { it.toPresentation(data, user) })
         return
     }
-    Page {
+    FeaturePage(if (selected != null) "Detalhes do aviso" else if (teacherId == null) "Avisos dos professores" else "Histórico de avisos", "COMUNICADOS", if (selected != null) ({ selectedId = null }) else null) {
         if (selected != null) {
-            TextButton(onClick = { selectedId = null }) { Text("Voltar ao histórico") }
-            Heading(selected.title, "${selected.authorName} • Versão ${selected.version}")
-            Text(selected.event.label)
-            Text("${selected.eventDateLabel.orEmpty()} ${selected.eventTimeLabel.orEmpty()}")
-            Text(selected.message)
-            if (selected.cancelledAt != null) Text("Cancelado: ${selected.cancellationReason}")
-            if (user.role == Role.TEACHER && selected.authorId == user.id && selected.cancelledAt == null && selected.targets().all { canPublishTo(user, it, data.classes) }) TextButton(onClick = { editingId = selected.id }) { Text("Editar comunicado") }
-            if (selected.attachment != null) TextButton(onClick = { viewModel.execute { viewModel.container.noticeReader.openAttachment(selected.id) } }) { Text("Abrir PDF") }
-            Heading("Destinatários da publicação")
-            val allowedClasses = data.classes.filter { canViewClass(user, it) }.map { it.id }.toSet()
-            selected.recipients.orEmpty().filter { user.role != Role.COORDINATOR || it.classIds.intersect(allowedClasses).isNotEmpty() }.forEach { recipient -> Text("${recipient.name} • ${if (recipient.userId in selected.readBy) selected.readAt[recipient.userId]?.let { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(it)) } ?: "Lido • horário anterior não disponível" else "Não lido"}") }
-            Heading("Histórico de versões")
-            if (selected.revisions.isEmpty()) Text("Nenhuma alteração registrada.")
-            selected.revisions.reversed().forEach { revision -> RecordCard { Text("Versão ${revision.version} • ${revision.action}"); Text(SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(revision.changedAt))); Text(revision.snapshot.title); Text(revision.snapshot.message); Text("Registro: ${revision.snapshot.event.label} • ${revision.snapshot.eventDateLabel.orEmpty()} ${revision.snapshot.eventTimeLabel.orEmpty()}") } }
-        } else {
-            Heading(if (teacherId == null) "Avisos dos professores" else "Histórico de avisos", "Consulta por professor, turma e período.")
-            val classes = data.classes.filter { canViewClass(user, it) || (user.role == Role.TEACHER && data.notices.any { n -> n.authorId == user.id && it.id in n.targets() }) }
-            WifDropdownField("Turma", classes.firstOrNull { it.id == classId }?.name ?: "Todas as turmas autorizadas", listOf(null to "Todas as turmas autorizadas") + classes.map { it.id to it.name }, { classId = it; if (user.role != Role.TEACHER) teacherId = null })
-            if (user.role != Role.TEACHER) WifDropdownField("Professor", teachers.firstOrNull { it.id == teacherId }?.name ?: "Todos os professores", listOf(null to "Todos os professores") + teachers.map { it.id to it.name }, { teacherId = it })
-            OutlinedTextField(from, { from = it.take(10) }, label = { Text("De • AAAA-MM-DD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(to, { to = it.take(10) }, label = { Text("Até • AAAA-MM-DD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Button(onClick = { if ((from.isBlank() || validNoticeDate(from)) && (to.isBlank() || validNoticeDate(to)) && (from.isBlank() || to.isBlank() || from <= to)) dates = listOf(from, to) else error = "Informe um período válido no formato AAAA-MM-DD." }) { Text("Aplicar período") }
-            if (error != null) Text(error!!)
-            if (teacherId != null && report != null) RecordCard {
-                Heading(report!!.teacher.name)
-                val metrics = report!!.attendance
-                Text("Faltas informadas: ${metrics.absences}")
-                Text("Aulas realizadas informadas: ${metrics.presences}")
-                Text("Faltas compensadas: ${metrics.compensated} • Pendentes: ${metrics.pending}")
-                Text("Frequência por avisos: ${metrics.percentage?.let { String.format(Locale.forLanguageTag("pt-BR"), "%.1f%%", it) } ?: "Sem registros"}")
-                Text("Indicador declaratório, sem grade horária: (aulas realizadas + faltas repostas) ÷ (aulas realizadas + faltas informadas). Comunicados gerais e cancelados não entram no cálculo; uma reposição não aumenta a base.")
+            RecordCard {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    StatusPill(selected.event.label, selected.event.background(), selected.event.accent())
+                    Text("Versão ${selected.version}", style = MaterialTheme.typography.labelMedium, color = WifColors.TextSecondary)
+                }
+                Text(selected.title, style = MaterialTheme.typography.headlineMedium)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PersonAvatar(selected.authorName.orEmpty())
+                    Column { Text(selected.authorName.orEmpty(), style = MaterialTheme.typography.titleMedium); Text("${displayNoticeDate(noticeDate(selected))} ${selected.eventTimeLabel.orEmpty()}", style = MaterialTheme.typography.labelMedium, color = WifColors.TextSecondary) }
+                }
+                HorizontalDivider(color = WifColors.CardBorder)
+                Text(selected.message, style = MaterialTheme.typography.bodyLarge)
+                if (selected.cancelledAt != null) InfoNote("Cancelado: ${selected.cancellationReason}", warning = true)
+                if (user.role == Role.TEACHER && selected.authorId == user.id && selected.cancelledAt == null && selected.targets().all { canPublishTo(user, it, data.classes) }) Button(onClick = { editingId = selected.id }, modifier = Modifier.fillMaxWidth()) { Text("Editar comunicado") }
+                if (selected.attachment != null) OutlinedButton(onClick = { viewModel.execute { viewModel.container.noticeReader.openAttachment(selected.id) } }, modifier = Modifier.fillMaxWidth()) { Text("Abrir PDF") }
             }
-            if (teacherId == null) { Heading("Professores"); teachers.forEach { teacher -> TextButton(onClick = { teacherId = teacher.id }) { Text("Ver professor: ${teacher.name}") } } }
-            if (notices.isEmpty() && error == null) Text("Nenhum aviso publicado nesse filtro.")
-            notices.forEach { notice -> RecordCard { Text(if (notice.cancelledAt == null) notice.title else "Cancelado • ${notice.title}"); Text("${notice.authorName} • ${notice.event.label} • ${noticeDate(notice)}"); TextButton(onClick = { selectedId = notice.id }) { Text("Abrir aviso e versões") } } }
+            val allowedClasses = data.classes.filter { canViewClass(user, it) }.map { it.id }.toSet()
+            val recipients = selected.recipients.orEmpty().filter { user.role != Role.COORDINATOR || it.classIds.intersect(allowedClasses).isNotEmpty() }
+            val read = recipients.count { it.userId in selected.readBy }
+            RecordCard {
+                SectionTitle("Leitura do comunicado", recipients.size)
+                Text("$read de ${recipients.size} destinatários confirmaram", style = MaterialTheme.typography.bodyMedium, color = WifColors.TextSecondary)
+                if (recipients.isNotEmpty()) androidx.compose.material3.LinearProgressIndicator(progress = { read.toFloat() / recipients.size }, modifier = Modifier.fillMaxWidth(), color = WifColors.IfspGreen, trackColor = WifColors.IfspGreenSoft)
+                TextButton(onClick = { showRecipients = !showRecipients }) { Text(if (showRecipients) "Ocultar destinatários" else "Ver destinatários") }
+                if (showRecipients) recipients.forEach { recipient ->
+                    HorizontalDivider(color = WifColors.CardBorder)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        PersonAvatar(recipient.name)
+                        Column(Modifier.weight(1f)) {
+                            Text(recipient.name, style = MaterialTheme.typography.titleMedium)
+                            Text(if (recipient.userId in selected.readBy) selected.readAt[recipient.userId]?.let { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(it)) } ?: "Lido • horário não disponível" else "Ainda não confirmou a leitura", style = MaterialTheme.typography.labelSmall, color = WifColors.TextSecondary)
+                        }
+                        StatusPill(if (recipient.userId in selected.readBy) "Lido" else "Pendente", if (recipient.userId in selected.readBy) WifColors.IfspGreenSoft else WifColors.AmberBg, if (recipient.userId in selected.readBy) WifColors.IfspGreen else WifColors.AmberText)
+                    }
+                }
+            }
+            SectionTitle("Histórico de versões", selected.revisions.size)
+            if (selected.revisions.isEmpty()) QuietState("Versão original", "Este comunicado ainda não foi alterado.")
+            selected.revisions.reversed().forEach { revision -> RecordCard {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { IconTile(WifIcons.Sync); Column { Text("Versão ${revision.version} • ${revision.action}", style = MaterialTheme.typography.titleMedium); Text(SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR")).format(Date(revision.changedAt)), style = MaterialTheme.typography.labelSmall, color = WifColors.TextSecondary) } }
+                Text(revision.snapshot.title, style = MaterialTheme.typography.titleMedium)
+                Text(revision.snapshot.message, style = MaterialTheme.typography.bodyMedium, color = WifColors.TextSecondary)
+                StatusPill(revision.snapshot.event.label, revision.snapshot.event.background(), revision.snapshot.event.accent())
+                if (!revision.snapshot.eventDateLabel.isNullOrBlank() || !revision.snapshot.eventTimeLabel.isNullOrBlank()) Text("${displayNoticeDate(revision.snapshot.eventDateLabel.orEmpty())} ${revision.snapshot.eventTimeLabel.orEmpty()}", style = MaterialTheme.typography.labelMedium, color = WifColors.TextSecondary)
+            } }
+        } else {
+            val classes = data.classes.filter { canViewClass(user, it) || (user.role == Role.TEACHER && data.notices.any { n -> n.authorId == user.id && it.id in n.targets() }) }
+            RecordCard {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { SectionTitle("Filtrar avisos"); Text(classes.firstOrNull { it.id == classId }?.name ?: "Todas as turmas autorizadas", style = MaterialTheme.typography.bodyMedium, color = WifColors.TextSecondary) }
+                    TextButton(onClick = { showFilters = !showFilters }) { Text(if (showFilters) "Recolher" else "Filtros") }
+                }
+                if (showFilters) {
+                    WifDropdownField("Turma", classes.firstOrNull { it.id == classId }?.name ?: "Todas as turmas autorizadas", listOf(null to "Todas as turmas autorizadas") + classes.map { it.id to it.name }, { classId = it; if (user.role != Role.TEACHER) teacherId = null })
+                    if (user.role != Role.TEACHER) WifDropdownField("Professor", teachers.firstOrNull { it.id == teacherId }?.name ?: "Todos os professores", listOf(null to "Todos os professores") + teachers.map { it.id to it.name }, { teacherId = it })
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(from, { from = it.take(10) }, label = { Text("De") }, placeholder = { Text("AAAA-MM-DD") }, singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(to, { to = it.take(10) }, label = { Text("Até") }, placeholder = { Text("AAAA-MM-DD") }, singleLine = true, modifier = Modifier.weight(1f))
+                    }
+                    Button(onClick = { if ((from.isBlank() || validNoticeDate(from)) && (to.isBlank() || validNoticeDate(to)) && (from.isBlank() || to.isBlank() || from <= to)) { dates = listOf(from, to); error = null; showFilters = false } else error = "Informe um período válido no formato AAAA-MM-DD." }, modifier = Modifier.fillMaxWidth()) { Text("Aplicar período") }
+                }
+                if (showFilters && (classId != null || (user.role != Role.TEACHER && teacherId != null) || dates.any { it.isNotBlank() })) TextButton(onClick = { classId = null; teacherId = if (user.role == Role.TEACHER) user.id else null; from = ""; to = ""; dates = listOf("", ""); error = null }) { Text("Limpar filtros") }
+                if (dates.any { it.isNotBlank() }) Text("${displayNoticeDate(dates[0]).ifBlank { "Início" }} → ${displayNoticeDate(dates[1]).ifBlank { "Sem limite" }}", style = MaterialTheme.typography.labelMedium, color = WifColors.IfspGreen)
+                if (error != null) Text(error!!, color = WifColors.DangerText, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (teacherId != null && report != null) TeacherMetrics(report!!)
+            if (teacherId == null) {
+                SectionTitle("Professores", teachers.size)
+                teachers.forEach { teacher -> PersonCard(teacher.name, "Histórico de comunicados", teacher.active, "Ver professor: ${teacher.name}") { teacherId = teacher.id } }
+            }
+            SectionTitle("Comunicados", notices.size)
+            if (notices.isEmpty() && error == null) QuietState("Nenhum aviso neste período", "Ajuste os filtros ou consulte outro professor.")
+            notices.forEach { notice -> HistoryNoticeCard(notice) { selectedId = notice.id } }
         }
     }
 }

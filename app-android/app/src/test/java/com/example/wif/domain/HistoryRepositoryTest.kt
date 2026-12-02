@@ -1,5 +1,7 @@
 package com.example.wif.domain
 
+import com.example.wif.data.Pbkdf2PasswordHasher
+
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,24 +25,24 @@ class HistoryRepositoryTest {
     @Test fun coordinatorCannotInspectAnotherCourseOfTheSameProfessor() = runBlocking<Unit> {
         val data = DemoData(notices = listOf(event("ads", NoticeEvent.ABSENCE), event("info", NoticeEvent.PRESENCE).copy(targetClassId = "info2026", targetClassIds = setOf("info2026"))))
         val store = MemoryDemoStore(data)
-        val auth = DemoAuthRepository(store, true)
-        auth.enterDemo(Role.COORDINATOR)
+        val auth = LocalAuthRepository(store, Pbkdf2PasswordHasher())
+        auth.loginAs(Role.COORDINATOR)
         val repository = DemoHistoryRepository(store, auth)
         assertEquals(listOf("ads"), repository.find("teacher").notices.map { it.id })
         assertThrows(DomainException::class.java) { runBlocking { repository.find("teacher", "info2026") } }
-        auth.enterDemo(Role.CAE)
+        auth.loginAs(Role.CAE)
         assertEquals(2, repository.find("teacher").notices.size)
         assertThrows(DomainException::class.java) { runBlocking { repository.find("teacher", from = "2026-12-30", to = "2026-12-01") } }
     }
 
     @Test fun studentHasNoTeacherHistoryAndTeacherSeesOnlyOwnRecords() = runBlocking<Unit> {
         val store = MemoryDemoStore()
-        val auth = DemoAuthRepository(store, true)
+        val auth = LocalAuthRepository(store, Pbkdf2PasswordHasher())
         val repository = DemoHistoryRepository(store, auth)
-        auth.enterDemo(Role.STUDENT)
+        auth.loginAs(Role.STUDENT)
         assertThrows(DomainException::class.java) { runBlocking { repository.teachers() } }
         assertThrows(DomainException::class.java) { runBlocking { repository.find("teacher") } }
-        auth.enterDemo(Role.TEACHER)
+        auth.loginAs(Role.TEACHER)
         assertEquals(listOf("teacher"), repository.teachers().map { it.id })
         assertThrows(DomainException::class.java) { runBlocking { repository.find("cae") } }
     }
